@@ -137,6 +137,7 @@ function normalizeSessions(value) {
     return [{
       startTime,
       endTime,
+      ...(Number.isFinite(session.activeMs) ? { activeMs: Math.max(0, Math.min(86400000, session.activeMs)) } : {}),
       reviewCount: finiteNumber(session.reviewCount, 0, { min: 0, max: 1000000 }),
       correctCount: finiteNumber(session.correctCount, 0, { min: 0, max: 1000000 })
     }];

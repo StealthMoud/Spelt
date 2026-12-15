@@ -1,9 +1,8 @@
 const dueCards = [];
-let cardShownAt = 0;
+let reviewStartedAt = null;
+let elapsedReviewMs = 0;
 let onDeckUpdatedCallback = null;
 let isSubmitting = false;
-const reviewedWordIds = new Set();
-let reviewedWordDate = getLocalDateKey();
 let practiceMode = 'spelling'; // 'spelling' or 'recall'
 let lastSpellingResult = false;
 
@@ -35,36 +34,26 @@ export function getDueCards() {
 export function setDueCards(val) {
   replaceDeck(val);
 }
-export function getCardShownAt() { return cardShownAt; }
-export function setCardShownAt(val) { cardShownAt = val; }
+// The deck is also prepared while the learner is on other tabs.
+export function setPracticeVisible(visible, now = Date.now()) {
+  if (visible) reviewStartedAt ??= now;
+  else if (reviewStartedAt !== null) {
+    elapsedReviewMs += Math.max(0, now - reviewStartedAt);
+    reviewStartedAt = null;
+  }
+}
+export function resetReviewTimer(now = Date.now()) {
+  elapsedReviewMs = 0;
+  if (reviewStartedAt !== null) reviewStartedAt = now;
+}
+export function getResponseTime(now = Date.now()) {
+  const runningMs = reviewStartedAt === null ? 0 : Math.max(0, now - reviewStartedAt);
+  return Math.min(60 * 60 * 1000, elapsedReviewMs + runningMs);
+}
 export function getOnDeckUpdated() { return onDeckUpdatedCallback; }
 export function setOnDeckUpdated(val) { onDeckUpdatedCallback = val; }
 export function getIsSubmitting() { return isSubmitting; }
 export function setIsSubmitting(val) { isSubmitting = val; }
-export function getReviewedWordIds() { return reviewedWordIds; }
-export function getReviewedWordKey(wordId, mode = practiceMode) {
-  return `${mode}:${wordId}`;
-}
-export function refreshReviewedWordDay(date = new Date()) {
-  const currentDate = getLocalDateKey(date);
-  if (currentDate === reviewedWordDate) return false;
-  reviewedWordIds.clear();
-  reviewedWordDate = currentDate;
-  return true;
-}
-export function hasReviewedWord(wordId, mode = practiceMode) {
-  refreshReviewedWordDay();
-  return reviewedWordIds.has(getReviewedWordKey(wordId, mode));
-}
-export function markReviewedWord(wordId, mode = practiceMode) {
-  refreshReviewedWordDay();
-  reviewedWordIds.add(getReviewedWordKey(wordId, mode));
-}
-export function clearReviewedWords() {
-  reviewedWordIds.clear();
-  reviewedWordDate = getLocalDateKey();
-}
-
 export function getSessionStats() { return sessionStats; }
 export function resetSessionStats() {
   sessionStats = { totalReviewed: 0, correctCount: 0, incorrectCount: 0, hardestWords: [], totalTimeMs: 0 };
@@ -77,12 +66,4 @@ export function trackReview(word, isCorrect, timeMs) {
     if (word && !sessionStats.hardestWords.includes(word)) sessionStats.hardestWords.push(word);
   }
   if (timeMs > 0) sessionStats.totalTimeMs += timeMs;
-}
-
-function getLocalDateKey(date = new Date()) {
-  const d = new Date(date);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }

@@ -1,3 +1,4 @@
+import { reviewDateFor, isDueInMode } from '../../../src/core/selectors.js';
 import { formatTimeUntil, getFilteredWords } from './filter.js';
 
 const VAULT_RENDER_BATCH_SIZE = 200;
@@ -45,21 +46,36 @@ export function renderList(wordsList, selectedWordIds, openModalCallback, delete
   const sortDir = document.getElementById('vault-sort-dir-btn')?.getAttribute('data-dir') || 'asc';
 
   listEl.replaceChildren();
-  let filtered = getFilteredWords(wordsList);
+  const filtered = getFilteredWords(wordsList);
+  // A bulk action must never affect a selection hidden by a filter or a live update.
+  const visibleIds = new Set(filtered.map(word => word.id));
+  for (const id of selectedWordIds) {
+    if (!visibleIds.has(id)) selectedWordIds.delete(id);
+  }
+  document.getElementById('vault-select-all').disabled = filtered.length === 0;
 
   filtered.sort((a, b) => {
     let cmp = 0;
     if (sortField === 'alpha')
       cmp = a.word.localeCompare(b.word, undefined, { sensitivity: 'base' });
     else if (sortField === 'date') cmp = (a.createdAt || 0) - (b.createdAt || 0);
-    else if (sortField === 'review') cmp = (a.nextDate || 0) - (b.nextDate || 0);
+    else if (sortField === 'review') {
+      // Mastered words have no review date. Keep them last in either direction.
+      if (!!a.mastered !== !!b.mastered) return a.mastered ? 1 : -1;
+      if (!a.mastered) cmp = reviewDateFor(a) - reviewDateFor(b);
+    }
     return sortDir === 'desc' ? -cmp : cmp;
   });
 
   if (filtered.length === 0) {
     emptyEl.classList.remove('hidden');
-    if (summaryEl)
-      summaryEl.textContent = wordsList.length > 0 ? 'No words match these filters.' : '';
+    const noMatches = wordsList.length > 0;
+    summaryEl.textContent = noMatches ? 'No matching words' : 'Your vault is empty';
+    document.getElementById('vault-empty-message').textContent = noMatches
+      ? 'Try another search or clear the current filters.'
+      : 'Add a word here or save one from Discover.';
+    document.getElementById('vault-clear-filters').hidden = !noMatches;
+    document.getElementById('vault-discover').hidden = noMatches;
     updateBulkUIState([], selectedWordIds);
     return;
   }
@@ -104,26 +120,16 @@ export function renderList(wordsList, selectedWordIds, openModalCallback, delete
       wordStrong.textContent = w.word;
 
       const review = formatTimeUntil(w);
-      const reviewPill = document.createElement('span');
-      reviewPill.className = 'review-pill';
-      reviewPill.textContent = review.text;
-
-      // State chip
-      const stateChip = document.createElement('span');
-      if (w.mastered) {
-        stateChip.className = 'vault-chip chip-mastered';
-        stateChip.textContent = 'Mastered';
-      } else if (review.text === 'Due now') {
-        stateChip.className = 'vault-chip chip-due';
-        stateChip.textContent = 'Due';
-      } else {
-        stateChip.className = 'vault-chip chip-active';
-        stateChip.textContent = 'Active';
+      const status = document.createElement('span');
+      const due = isDueInMode(w);
+      status.className = 'vault-chip ' + (w.mastered ? 'chip-mastered' : due ? 'chip-due' : 'chip-active');
+      status.textContent = review.text;
+      if (due) {
+        const spelling = isDueInMode(w, 'spelling');
+        const recall = isDueInMode(w, 'recall');
+        status.textContent = spelling && recall ? 'Both due' : spelling ? 'Spelling due' : 'Recall due';
       }
-
-      wordRow.appendChild(wordStrong);
-      wordRow.appendChild(stateChip);
-      wordRow.appendChild(reviewPill);
+      wordRow.append(wordStrong, status);
 
       const defSpan = document.createElement('span');
       defSpan.className = 'vault-item-def';

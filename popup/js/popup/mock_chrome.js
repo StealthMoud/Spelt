@@ -50,9 +50,9 @@ if (typeof chrome === 'undefined' || !chrome.runtime) {
     sendMessage(message, callback) {
       if (message?.action === 'reviewWord') {
         return import('../../../shared/storage/reviews.js').then(async ({ reviewWord }) => {
-          const card = await reviewWord(message.wordId, message.q, message.typedWrongWord, message.responseTimeMs, message.mode);
+          const card = await reviewWord(message.wordId, message.q, message.typedWrongWord, message.responseTimeMs, message.mode, message);
           return respond(callback, { success: true, card });
-        }).catch(error => respond(callback, { success: false, error: error.message }));
+        }).catch(error => respond(callback, { success: false, error: error.message, code: error.code }));
       }
       if (message?.action === 'getAiJobStatus') {
         return respond(callback, { success: true, job: readValue('spelt_ai_job') || null });

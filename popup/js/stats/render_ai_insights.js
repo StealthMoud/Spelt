@@ -55,10 +55,7 @@ function computeInsightMetrics(words, streak, summary, cardStates, sessions) {
 
   const avgResponseTime = summary.globalRtCount > 0 ? Math.round(summary.globalRtSum / summary.globalRtCount) : 0;
   const totalSessions = sessions ? sessions.length : 0;
-  const totalStudyMs = sessions && sessions.length > 0
-    ? sessions.reduce((sum, s) => sum + (s.endTime - s.startTime), 0)
-    : summary.globalRtSum;
-  const studyTimeMin = Math.round(totalStudyMs / 1000 / 60);
+  const studyTimeMin = Math.round(summary.totalStudyTimeMs / 60000);
 
   const metrics = {
     retentionRate, leeches, cefrCounts, avgResponseTime, totalSessions, studyTimeMin

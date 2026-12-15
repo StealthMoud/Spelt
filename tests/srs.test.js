@@ -10,6 +10,17 @@ test('calcSM2 calculates interval and ease factor correctly for rating 5', () =>
   assert.ok(result.nextDate > Date.now());
 });
 
+test('calcSM2 uses the first review schedule for missing or invalid intervals', () => {
+  for (const interval of [undefined, null, NaN, Infinity, -1]) {
+    const good = calcSM2(4, undefined, interval, undefined);
+    assert.equal(good.interval, 4);
+    assert.equal(good.rep, 1);
+    assert.equal(good.ef, 2.5);
+    assert.ok(Number.isFinite(good.nextDate));
+    assert.equal(calcSM2(4, undefined, interval, undefined, 1, false).interval, 2);
+  }
+});
+
 test('calcSM2 resets interval and repetition on failed rating (<3)', () => {
   const result = calcSM2(2, 3, 10, 2.4);
   assert.equal(result.rep, 0);

@@ -321,7 +321,7 @@ align-items: center;
 /* Review rating controls */
 .srs-rating-wrapper {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   margin-top: auto;
   padding-top: 8px;
@@ -355,7 +355,7 @@ align-items: center;
   font-size: 0.52rem;
   font-weight: 700;
   color: var(--text-muted);
-  opacity: 0.4;
+  opacity: 1;
   transition: opacity var(--transition-fast) ease;
 }
 .srs-btn:hover .srs-kbd {
@@ -376,35 +376,20 @@ align-items: center;
   transform: scale(0.95) translateY(0);
 }
 
-/* Individual SRS themes */
-.srs-again:hover, .srs-again.srs-recommend {
-  background: hsla(5, 85%, 12%, 0.8);
-  border-color: var(--danger);
-  box-shadow: 0 2px 10px var(--danger-glow);
+/* Keep the selected rating legible on both light and dark surfaces. */
+.srs-btn { --rating-color: var(--primary); }
+.srs-again { --rating-color: var(--danger); }
+.srs-hard { --rating-color: var(--warning); }
+.srs-easy { --rating-color: var(--success); }
+.srs-btn:is(:hover, .srs-recommend) {
+  color: var(--rating-color);
+  background: color-mix(in srgb, var(--rating-color) 7%, var(--bg-card));
+  border-color: var(--rating-color);
+  box-shadow: 0 2px 6px var(--primary-glow);
 }
-.srs-hard:hover, .srs-hard.srs-recommend {
-  background: hsla(38, 92%, 12%, 0.8);
-  border-color: var(--warning);
-  box-shadow: 0 2px 10px var(--warning-glow);
-}
-.srs-good:hover, .srs-good.srs-recommend {
-  background: hsla(155, 65%, 12%, 0.8);
-  border-color: var(--primary);
-  box-shadow: 0 2px 10px var(--primary-glow);
-}
-.srs-easy:hover, .srs-easy.srs-recommend {
-  background: hsla(145, 80%, 12%, 0.8);
-  border-color: var(--success);
-  box-shadow: 0 2px 10px var(--success-glow);
-}
-.srs-mastered:hover {
-  background: hsla(155, 65%, 12%, 0.8);
-  border-color: var(--primary-light);
-  box-shadow: 0 2px 10px var(--primary-glow);
-}
-.srs-recommend {
-  box-shadow: inset 0 0 0 1px currentColor;
-}
+.srs-btn:focus-visible { outline-offset: 1px; }
+.flashcard[aria-busy="true"] .srs-rating-wrapper { opacity: .7; pointer-events: none; }
+.flashcard.spelling-rescue-active #spelling-result-badge { display: none; }
 
 /* Empty Practice Deck state styling */
 .deck-empty-state {
@@ -461,25 +446,6 @@ align-items: center;
   color: var(--primary-light);
 }
 
-#add-word-btn {
-  background: hsla(155, 65%, 48%, 0.08) !important;
-  border: 1px solid hsla(155, 65%, 48%, 0.4) !important;
-  color: var(--primary-light) !important;
-  box-shadow: none;
-  font-size: 0.72rem !important;
-  padding: 6px 10px !important;
-  border-radius: var(--radius-md) !important;
-}
-#add-word-btn:hover {
-  background: var(--primary) !important;
-  color: var(--bg-dark) !important;
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1.5px);
-}
-#add-word-btn:active {
-  transform: scale(0.96);
-}
-
 .vault-sort-row {
   display: flex;
   gap: 6px;
@@ -498,6 +464,35 @@ align-items: center;
 
 .card-top-actions { position: absolute; top: 8px; right: 8px; z-index: 10; display: flex; gap: 6px; align-items: center; }
 .card-edit-btn { width: 20px; height: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: hsla(0, 0%, 100%, 0.03); }
+.practice-delete-btn {
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  transition: color var(--transition-fast) ease, border-color var(--transition-fast) ease, transform var(--transition-fast) ease;
+}
+.card-top-actions .practice-delete-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  transform: translateY(-1px) scale(1.08);
+}
+.card-top-actions .practice-delete-btn:active { transform: scale(0.96); }
+.spelling-rescue { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; text-align: left; }
+.spelling-rescue-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 10px; }
+.spelling-rescue-heading h3 { font-size: 1.125rem; line-height: 1.4; margin: 6px 0 0; color: var(--text-main); }
+.spelling-rescue-count { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.spelling-rescue-progress { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 3px; overflow: hidden; background: var(--border); }
+.spelling-rescue-progress::-webkit-progress-bar { background: var(--border); }
+.spelling-rescue-progress::-webkit-progress-value { background: var(--primary); }
+.spelling-rescue-instruction, .spelling-rescue-status, .spelling-rescue-cue { font-size: 0.8125rem; line-height: 1.65; margin: 0; color: var(--text-muted); }
+.spelling-rescue-word { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.6; margin: 0; padding: 14px 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); overflow-wrap: anywhere; letter-spacing: 0.04em; }
+.spelling-rescue-word mark { background: var(--primary); color: var(--on-primary); border-radius: 3px; padding: 2px 1px; text-decoration: underline; text-underline-offset: 4px; }
+.spelling-rescue-form { display: flex; flex-direction: column; gap: 10px; }
+.spelling-rescue-form label { color: var(--text-main); font-size: 0.8125rem; font-weight: 600; }
+#spelling-rescue-input { font-size: 1rem; padding: 12px; min-width: 0; }
+.spelling-rescue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.spelling-rescue-status.error { color: var(--danger); }
+.spelling-rescue.is-complete { gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.spelling-rescue.is-complete .eyebrow, .spelling-rescue.is-complete .spelling-rescue-progress, .spelling-rescue.is-complete .spelling-rescue-instruction { display: none; }
+.flashcard.spelling-rescue-active + .practice-bottom-sheet { display: none !important; }
 .clue-header-flex { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .clue-label-reset { margin: 0; }
 .flex-gap-xs { display: flex; gap: 4px; }
@@ -528,7 +523,23 @@ align-items: center;
 .kbd-hint { font-size: 0.65rem; background: rgba(255,255,255,0.15); padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); }
 
 .card-edit-btn-top { position: absolute; top: 8px; right: 8px; z-index: 10; }
-.back-header-pad { padding-right: 18px; }
+.back-header-pad { padding-right: 0; }
+#back-word-display, .back-transcription-text, .recall-transcription { overflow-wrap: anywhere; }
+#back-word-display:focus { outline: none; }
+.back-header-flex .flex-items-center-gap, .recall-phonetic-row { min-width: 0; flex-wrap: wrap; }
+#practice-more-details summary { font-size: .8125rem; color: var(--primary); font-weight: 600; cursor: pointer; padding: 5px 0; }
+.more-details-content { display: grid; gap: 8px; padding: 8px 0; }
+#practice-translation { color: inherit; background: none; border: 0; padding: 3px 0; font-size: .875rem; overflow-wrap: anywhere; text-align: left; }
+#practice-translation:focus-visible { outline-offset: 0; }
+.spelling-metadata { flex-wrap: wrap; }
+.spelling-metadata .clue-item { min-width: 0; max-width: 100%; }
+#front-spelling-audio { flex: 1; min-width: 0; flex-wrap: wrap; justify-content: flex-start; }
+#practice-transcription { color: var(--text-muted); overflow-wrap: anywhere; font-size: .875rem; }
+#practice-tab .card-top-actions .icon-btn { width: 30px; height: 30px; }
+#practice-tab .card-top-actions .icon-btn svg { width: 15px; height: 15px; }
+#spelling-result-badge { margin-right: auto; }
+#practice-tab .audio-play-btn, #practice-tab .play-example-btn, #practice-tab .translate-example-btn { min-height: 26px; min-width: 26px; }
+#practice-tab .audio-play-btn { font-size: .75rem; }
 .back-header-flex { display: flex; align-items: center; width: 100%; justify-content: space-between; }
 .flex-items-center-gap { display: flex; align-items: center; gap: 6px; }
 .back-hint-btn { padding: 2px 6px; font-size: 0.65rem; }

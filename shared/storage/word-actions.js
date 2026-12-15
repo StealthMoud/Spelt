@@ -4,6 +4,7 @@ import { fetchDynamicDefinition } from './definitions.js';
 import { fetchDynamicExample } from './examples.js';
 import { getFallbackExample } from './sentence.js';
 import { fetchCambridgePronunciation } from './cambridge.js';
+import { setWordMastery } from '../../src/core/srs.js';
 import { logActivity } from './sessions.js';
 import { getSpellingVariant } from './spelling-variants.js';
 
@@ -94,14 +95,16 @@ export async function addWord(wordData) {
     ukSpelling: wordData.ukSpelling || (spellingVariant ? spellingVariant.uk : '')
   };
 
+  if (newWord.mastered) setWordMastery(newWord, true);
   await atomicUpdate(async (freshList) => {
     // Re-check existence to prevent race condition insertions
-    if (!freshList.some(w => w.word.toLowerCase() === normalizedWord.toLowerCase())) {
-      freshList.push(newWord);
+    if (freshList.some(w => w.word.toLowerCase() === normalizedWord.toLowerCase())) {
+      throw new Error('Word already exists in library');
     }
+    freshList.push(newWord);
   });
 
-  await logActivity();
+  await logActivity().catch(error => console.warn('Word saved, activity log unavailable', error));
   return newWord;
 }
 

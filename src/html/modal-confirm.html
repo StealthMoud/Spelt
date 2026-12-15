@@ -1,5 +1,5 @@
     <!-- MODAL: Custom Confirm Dialog -->
-    <dialog id="popup-confirm-modal" class="modal-overlay hidden" aria-modal="true">
+    <dialog id="popup-confirm-modal" aria-labelledby="popup-confirm-title" aria-describedby="popup-confirm-msg" class="modal-overlay hidden" aria-modal="true">
       <div class="modal-card modal-card-sm">
         <h3 id="popup-confirm-title" class="danger-title">Confirm Action</h3>
         <p id="popup-confirm-msg" class="modal-desc-text"></p>
@@ -12,7 +12,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             <span>Cancel</span>
           </button>
-          <button type="button" id="popup-confirm-ok-btn" class="submit-btn btn-primary btn-compact" aria-label="Confirm action">
+          <button type="button" id="popup-confirm-ok-btn" class="submit-btn btn-primary btn-compact" aria-label="OK, confirm action">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><polyline points="20 6 9 17 4 12"/></svg>
             <span>OK</span>
           </button>
@@ -21,9 +21,9 @@
     </dialog>
 
     <!-- MODAL: Custom Import Options Selection Dialog -->
-    <dialog id="popup-import-options-modal" class="modal-overlay hidden" aria-modal="true">
+    <dialog id="popup-import-options-modal" aria-labelledby="import-options-title" class="modal-overlay hidden" aria-modal="true">
       <div class="modal-card modal-card-md">
-        <h3>Select Practice Mode</h3>
+        <h3 id="import-options-title">Select Practice Mode</h3>
         <p class="modal-desc-text">Select which modes you want to activate for the imported items. You can choose to practice spelling, recall, or both:</p>
         
         <div class="import-options-stack">

@@ -1,9 +1,9 @@
       <!-- TAB 3: VAULT -->
       <section id="vault-tab" class="tab-pane" role="tabpanel" aria-labelledby="vault-tab-button" hidden>
-        <div class="page-intro compact-intro"><span class="eyebrow">COLLECTED WITH CURIOSITY</span><h1>Your growing vocabulary.</h1><p>A home for the words you want to remember.</p></div>
+        <div class="page-intro"><h1>Word vault</h1></div>
         <div class="vault-filter-row">
           <div class="search-box">
-            <input type="text" id="vault-search" class="field" placeholder="Search words..." aria-label="Search words">
+            <input type="search" id="vault-search" class="field" placeholder="Search your vault" aria-label="Search words, definitions, notes, tags or mistakes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon-svg"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
           <button id="add-word-btn" class="submit-btn" aria-label="Add Word">
@@ -14,7 +14,7 @@
         <div class="vault-sort-row">
           <div class="flex-1">
             <select id="vault-sort-field" class="field select-input" aria-label="Sort field">
-              <option value="alpha">A — Z</option>
+              <option value="alpha">Word</option>
               <option value="date">Date Added</option>
               <option value="review">Next Review</option>
             </select>
@@ -26,8 +26,8 @@
               <option value="learning">Active</option>
               <option value="mastered">Mastered</option>
               <option value="due">Due Now</option>
-              <option value="spelling">Spelling Words</option>
-              <option value="recall">Recall Phrases</option>
+              <option value="spelling">Spelling</option>
+              <option value="recall">Recall</option>
             </select>
           </div>
           <button id="vault-sort-dir-btn" class="submit-btn vault-sort-dir-btn" data-dir="asc" title="Toggle sort direction" aria-label="Toggle sort direction">
@@ -45,7 +45,7 @@
           <div class="flex-gap-xs">
             <button id="vault-demaster-selected" class="submit-btn btn-primary btn-restudy" aria-label="Re-study Selected">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>Re-study Selected</span>
+              <span>Re-study</span>
             </button>
             <button id="vault-enrich-selected" class="submit-btn btn-primary btn-enrich" aria-label="AI Enrich Selected">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -53,7 +53,7 @@
             </button>
             <button id="vault-delete-selected" class="submit-btn btn-danger btn-delete-compact" aria-label="Delete Selected">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              <span>Delete Selected</span>
+              <span>Delete</span>
             </button>
           </div>
         </div>
@@ -74,7 +74,11 @@
         </section>
         <div id="vault-list-container" class="vault-list-box">
           <div id="vault-list-summary" class="vault-list-summary" aria-live="polite"></div>
-          <div id="vault-list-empty">Your first words belong here. Explore a word in Discover, or choose a collection on Today.</div>
+          <div id="vault-list-empty" class="hidden">
+            <p id="vault-empty-message"></p>
+            <button type="button" class="quiet-link" id="vault-clear-filters">Clear filters</button>
+            <button type="button" class="quiet-link" id="vault-discover" data-go-tab="sandbox-tab">Look up a word <span aria-hidden="true">→</span></button>
+          </div>
           <ul id="popup-vault-list"></ul>
         </div>
       </section>

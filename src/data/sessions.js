@@ -1,14 +1,7 @@
 import { getStored, setStored } from './storage.js';
-import { previousDay } from '../core/learning.js';
+import { localDay, previousDay } from '../core/learning.js';
 
-// Get YYYY-MM-DD date string in local timezone
-export function getLocalDateString(date = new Date()) {
-  const d = new Date(date);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+export const getLocalDateString = localDay;
 
 // Track study streaks and daily activity
 // Note: activity[today] tracks total review interactions for that date (read by heatmap as review count),
@@ -44,7 +37,8 @@ export async function updateStreak(todayStr) {
 }
 
 export async function getStreak() {
-  return await getStored('spelt_streak') || { current: 0, lastDate: '', max: 0 };
+  const streak = await getStored('spelt_streak') || { current: 0, lastDate: '', max: 0 };
+  return [localDay(), previousDay()].includes(streak.lastDate) ? streak : { ...streak, current: 0 };
 }
 
 export async function getActivity() {

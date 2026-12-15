@@ -1,13 +1,12 @@
 # Spelt
 
-A Chrome extension for recording and practicing misspelled words using spaced repetition.
-
-Spelt helps you track words you type incorrectly and review them until you master their spelling. Instead of just highlighting typos, it queues corrected words into a SuperMemo-2 (SM-2) flashcard system.
+Spelt is a Chrome extension for learning what words mean and how to spell them. Save a word as you read or pick a five-word collection. Spelt schedules spelling and meaning reviews separately using spaced repetition.
 
 ## Features
 
 - **Word discovery**: Check word spelling against dictionary data, inspect definitions, audio pronunciations, and IPA transcriptions.
-- **Spaced Repetition Review**: Practice misspelled words with flashcards. Cards show definitions and censored example sentences.
+- **Practice** gives you a definition and a sentence with the word hidden, or asks you to recall what a word means.
+- **IELTS Listening mistakes**: Save what you wrote and the correct answer for plural endings, hyphens, word spacing, spelling, and other word errors. Use **Add another mistake** to prepare several rows, each with its own context or reminder, then save them together. A duplicate or invalid row keeps the entire batch unsaved so you can fix it. Filter your notebook and type corrections in short reviews. Large notebooks show 50 entries per page; reviews still include every matching mistake. Misses repeat; correct answers return after 1, 3, 7, 14, then 30 days. The notebook is local and included in JSON backups.
 - **Word Vault**: Filter, sort, edit, and bulk-manage your vocabulary list.
 - **Study Statistics**: Track review accuracy, card maturity distribution, daily activity, and frequent spelling errors.
 - **AI Assist (Optional)**: Connect an optional Gemini API key to generate spelling mnemonics, sentence feedback, and dictionary data enrichment on demand.
@@ -40,22 +39,39 @@ npm run check
 
 MIT
 
-## Spelt 1.2 — the daily study space
+## Daily practice
 
-Spelt now opens on **Today**: a daily review goal, the words ready to revisit, a seven-day activity strip, and three optional five-word collections. Collections contain original examples and memory cues and can be added without a connection or an AI key. They never replace existing words. The review goal counts saved review attempts; collecting a word does not count as a review.
+**Today** shows your daily goal, words ready to revisit, the last seven days of activity, and three optional five-word collections. Each collection includes examples and memory cues, works offline and leaves existing words intact. Only saved reviews count toward the goal.
 
-**Discover** gives word lookup a visible action and starting suggestions. **Practice** supports spelling and meaning recall, shows editable memory notes after revealing the answer, and keeps the two review schedules separate. Incorrect answers can be retried with Again. The actual answer result is recorded separately from the rating used to schedule the next review. Older history without an answer result retains its original rating-based accuracy estimate.
+The Practice badge counts each due word once. Today shows how many spelling and recall reviews those words need. **Mastered** archives the whole word. **Re-study** in the Vault makes it available immediately in its enabled modes and preserves its history.
 
-Choose **Paper**, **Forest**, or your device appearance in Settings. Daily goals of 5, 10, or 20 reviews and appearance preferences are saved locally. The interface works in the 420 × 600 Chrome popup, the standalone window, and a full extension page. Fonts and illustrations are bundled; the visual design needs no remote assets.
+In **Recall**, try to remember the meaning before opening the optional sentence clue. In **Spelling**, listen to the word or ask for its first letter. If you miss a spelling, Spelt marks the tricky letters. **Cover & retry** lets you type it again from memory. Repeated mistakes get a short guided exercise.
+
+Rate the card once to save your original answer and schedule the next review. A covered retry gives no extra credit. **Again** puts the card back in the queue. Study time pauses when you leave Practice or hide the tab. Older reviews without a recorded answer use the rating to estimate accuracy.
+
+**Lamplight** is the default appearance. You can choose **Paper** or **Follow your device** in Settings. Daily goals of 5, 10, or 20 reviews and appearance preferences are saved locally. The interface works in the 420 × 600 Chrome popup, the standalone window, and a full extension page. Fonts and illustrations are bundled with Spelt.
+
+**Pop out** opens a separate standard Chrome window with its normal toolbar and title bar. Move and resize it using Chrome's native controls. Spelt remembers its position but does not force focus, capture header drags, or snap the window back to a fixed width. Older standalone popup windows are moved into a normal window without reloading their tab, so in-progress entries stay intact.
 
 ### Browser verification
 
 ```bash
 npx playwright install chromium
 npm run test:ui
+
+# Check card deletion and spelling rescue
+npm run test:practice
+
+# Check IELTS mistake capture, review, persistence, and backup restoration
+npm run test:ielts
+
+# Check standalone window creation, migration, drafts, and focus with visible test windows
+npm run test:popout
 ```
 
 The UI regression script loads the actual unpacked extension and its service worker in a disposable browser profile. It checks collection deduplication, correct and incorrect reviews, independent recall scheduling, settings persistence, keyboard navigation, search, and both appearances at 320, 420, 580, and 1200 pixels. It uses controlled dictionary responses and writes screenshots and a report to `artifacts/learning-qa/`. It never opens your normal browser profile.
+
+The standalone window check uses visible windows in a disposable profile, but its clicks are injected through DevTools. Passing it verifies window lifecycle and page interaction; it does not establish that macOS delivers a physical click to an inactive window. For that check, repeatedly switch to another Chrome window, then click a Spelt input directly and type without first touching the title bar. Check two unsaved IELTS rows, a dropdown, and a Discover input.
 
 Set `SPELT_CHROMIUM_PATH` to use an existing Chromium executable. Set `SPELT_AXE_PATH` to an existing `axe.min.js` to include optional WCAG checks. Regenerate PNG extension icons from the vector source with `npm run icons`.
 

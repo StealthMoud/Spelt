@@ -27,22 +27,31 @@ export function registerKeydowns() {
   });
 
   window.addEventListener('keydown', async (e) => {
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const practiceTab = document.getElementById('practice-tab');
     if (!practiceTab || !practiceTab.classList.contains('active')) return;
     if (document.querySelector('dialog[open]')) return;
-    if (document.getElementById('word-form-modal')?.classList.contains('hidden') === false) return;
 
     const cardEl = document.getElementById('popup-deck-card');
     if (!cardEl || getDueCards().length === 0) return;
 
     const active = document.activeElement;
+    if ((e.key === ' ' || e.key === 'Enter') && active?.closest('button, a, summary, select')) return;
     const isTyping = active && (active.tagName === 'TEXTAREA' || (active.tagName === 'INPUT' && ['text', 'search'].includes(active.type)));
     if (isTyping && active.id !== 'spelling-input') return;
+    if (e.repeat && (e.key === 'Enter' || (!isTyping && [' ', '1', '2', '3', '4', '5'].includes(e.key)))) {
+      e.preventDefault();
+      return;
+    }
 
     if ((e.key === 't' || e.key === 'T') && !isTyping) {
       e.preventDefault(); e.stopPropagation();
-      const btnId = cardEl.classList.contains('flipped') ? 'back-translate-btn' : 'practice-translate-btn';
-      document.getElementById(btnId)?.click();
+      const flipped = cardEl.classList.contains('flipped');
+      if (!flipped && getPracticeMode() === 'recall') return;
+      const translate = document.getElementById(flipped ? 'back-translate-btn' : 'practice-translate-btn');
+      if (!translate || translate.closest('.hidden')) return;
+      if (flipped) document.getElementById('practice-more-details').open = true;
+      translate.click();
       return;
     }
 
@@ -82,12 +91,6 @@ export function registerKeydowns() {
 
       e.preventDefault(); e.stopPropagation();
       (document.querySelector('#back-audio-container .audio-play-btn') || document.querySelector('#popup-deck-card .audio-play-btn'))?.click();
-    } else {
-      const modal = document.getElementById('popup-confirm-modal');
-      if (modal && !modal.classList.contains('hidden')) {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); document.getElementById('popup-confirm-ok-btn')?.click(); }
-        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); document.getElementById('popup-confirm-cancel-btn')?.click(); }
-      }
     }
   }, true);
 

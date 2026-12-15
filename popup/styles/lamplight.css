@@ -1,0 +1,361 @@
+/* Compact controls frame the page, leaving the middle for a single task. */
+.popup-header { padding: 0 16px; background: var(--bg-dark); border-bottom: 0; }
+.logo-row { min-height: 48px; margin: auto; gap: 6px; }
+.brand-home { gap: 8px; }
+.brand-bookmark { color: var(--primary); width: 16px; }
+.logo-text { font: bold 1.65rem/1 var(--display-font); letter-spacing: -.9px; }
+.logo-period { color: inherit; }
+.session-info:has(.active) { display: none; }
+.header-actions { gap: 4px; }
+.header-actions .tab-btn, #popup-refresh-btn, #popup-popout-btn {
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-main);
+  background: transparent;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  align-items: center;
+}
+.header-actions .tab-btn.active { color: var(--primary); }
+.header-actions .tab-btn:hover, #popup-refresh-btn:hover, #popup-popout-btn:hover { background: var(--surface-soft); }
+.header-actions .tab-btn svg, .header-actions .icon-btn.has-label svg { width: 20px; height: 20px; stroke-width: 1.7; }
+#popup-refresh-btn svg, #popup-popout-btn svg { color: inherit; }
+.header-actions button span, .sr-label, .ielts-item .ielts-difference small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.popup-tabs {
+  flex: none;
+  order: 2;
+  width: 100%;
+  max-width: none;
+  justify-content: center;
+  gap: 2px;
+  border-top: 1px solid var(--border-hover);
+  background: var(--bg-dark);
+}
+.popup-tabs .tab-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 120px;
+  flex-direction: column;
+  padding: 8px 0 10px;
+  color: var(--text-main);
+  gap: 5px;
+  line-height: 1.15;
+  font-size: .75rem;
+  font-weight: 500;
+}
+.popup-tabs .tab-btn.active { color: var(--primary); font-weight: 700; }
+.popup-tabs .tab-btn svg { height: 20px; width: 20px; stroke-width: 1.7; }
+.popup-tabs .tab-btn::after { left: 18%; width: 64%; height: 3px; border-radius: 9px; bottom: 3px; }
+.popup-tabs .due-badge { position: absolute; top: 4px; left: calc(50% + 6px); right: auto; padding: 2px 3px; min-width: 13px; font-size: 9px; }
+.page-intro h1, .section-heading h2, .deck-empty-state h3, .collection-copy h3,
+#practice-tab > .page-intro h1, #ielts-tab h2 { font-family: var(--display-font); letter-spacing: -.035em; font-weight: 700; }
+#practice-tab > .page-intro h1 { font-size: 1.625rem; }
+.page-intro h1 { line-height: 1.2; }
+[data-theme=dark] .study-button.primary, [data-theme=dark] #check-spelling-btn,
+[data-theme=dark] .recall-show-btn, [data-theme=dark] #add-word-btn {
+  background: linear-gradient(175deg, #ffc361, #f8a437);
+  border-color: #ffb84d;
+  color: var(--on-primary);
+}
+
+/* Today */
+.today-feature { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 32px; align-items: center; }
+.study-start { min-width: 0; }
+.study-hero {
+  min-height: clamp(245px, 30vw, 350px);
+  border-radius: 14px;
+  padding: clamp(40px, 6vw, 82px) 7% 36px;
+  background: linear-gradient(90deg, #0616144a, transparent 70%),
+    #0d201e url('../../assets/lamplight.webp') center 55% / cover no-repeat;
+  color: var(--parchment);
+}
+.study-hero h1 {
+  margin: 0;
+  font: bold clamp(2.5rem, 5.2vw, 4.5rem)/1.07 var(--display-font);
+  letter-spacing: -.055em;
+  text-shadow: 0 2px 16px #04110f;
+  overflow-wrap: anywhere;
+}
+.study-hero em { display: block; font-size: .524em; line-height: 1.4; font-weight: 400; letter-spacing: -.025em; }
+#today-plan-detail { font-size: .875rem; line-height: 1.5; max-width: 55%; margin: 8px 0 0; text-shadow: 0 1px 5px #000; }
+#today-plan-detail:empty { display: none; }
+.today-actions { display: flex; gap: 12px; margin-top: 18px; }
+.today-actions .study-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  font: 700 1.1875rem/1.2 var(--display-font);
+  gap: 7px;
+  padding: 10px 6px;
+  border-radius: 9px;
+}
+.today-actions .study-button span { font: 1.25rem/1 'DM Sans', sans-serif; }
+#today-secondary { color: #fff5df; border-color: #42796e; background: linear-gradient(165deg, #386e66, #254a45); }
+.goal-panel { min-width: 0; }
+.goal-heading, .goal-body, .goal-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.goal-heading h2 { font: 700 1.5rem/1.2 var(--display-font); letter-spacing: -.025em; margin: 0; }
+.goal-count { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.goal-body { margin: 14px 0 9px; }
+#today-progress {
+  display: grid;
+  grid-template-columns: repeat(var(--books), minmax(0, 1fr));
+  width: min(58%, 220px);
+  gap: 5px;
+}
+#today-progress svg {
+  color: var(--border-hover);
+  fill: transparent;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.65px;
+  width: 100%;
+  max-width: 24px;
+  transition: color .28s, fill .28s;
+}
+#today-progress .read { color: var(--primary); fill: currentColor; }
+.day-streak { display: flex; align-items: center; gap: 6px; font-weight: 550; font-size: .875rem; }
+.day-streak svg { color: var(--primary); flex: none; }
+.goal-links .quiet-link { font-size: .875rem; min-height: 32px; color: var(--text-main); font-weight: 500; gap: 4px; }
+.goal-links #edit-daily-goal { font-size: .8125rem; color: var(--text-muted); }
+.week-summary { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 22px; }
+#today-encouragement { margin: 15px 0 0; color: var(--text-muted); font-size: .875rem; }
+.goal-panel:has(.goal-complete) h2::after { content: ' ✓'; color: var(--success); }
+[data-theme=dark] .collection-art { background: #273f3a; color: #bfdfcb; }
+[data-theme=dark] .art-1 { background: #453727; color: #ffe1af; }
+[data-theme=dark] .art-2 { background: #30394a; color: #cfdbf0; }
+[data-theme=dark] .collection-words span { color: var(--text-main); }
+
+/* Wide windows keep the five main tabs between the brand and controls. */
+@media (min-width: 890px) {
+  .popup-header { border-bottom: 1px solid var(--border); }
+  .logo-row { min-height: 66px; }
+  .popup-tabs {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 11;
+    border: 0;
+    width: min(56%, 600px);
+    height: 66px;
+  }
+  .popup-tabs .tab-btn { font-size: .8125rem; justify-content: center; }
+}
+@media (max-width: 889px) {
+  .today-feature { grid-template-columns: minmax(0, 1fr); gap: 19px; }
+  .study-hero { min-height: min(56vw, 340px); }
+  .study-hero h1 { font-size: clamp(2.25rem, 12.5vw, 4.5rem); }
+  .goal-panel { padding-top: 16px; border-top: 1px solid var(--border-hover); }
+  .week-summary { margin: 18px 0 0; padding-top: 18px; }
+}
+@media (max-width: 640px) {
+  .popup-main { --inset: 18px; padding: 14px var(--inset); }
+  [data-active-tab=today-tab] .popup-main, [data-active-tab=ielts-tab] .popup-main { padding-top: 0; }
+  .study-hero {
+    margin-inline: calc(-1 * var(--inset));
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center 55%;
+    border-radius: 0;
+    min-height: clamp(185px, min(60vw, 100vh - 315px), 325px);
+    padding: clamp(30px, 10.5vw, 62px) 0 30px 7%;
+    background-image: linear-gradient(0deg, var(--bg-dark), transparent 10%),
+      linear-gradient(90deg, #05151544, transparent 70%), url('../../assets/lamplight.webp');
+  }
+  .study-hero h1 { font-size: clamp(2rem, 12.7vw, 3.75rem); }
+  .study-hero em { font-size: .5em; }
+  .today-actions { margin-top: 15px; }
+  .goal-body { margin: 15px 0 10px; }
+  .goal-links { min-height: 34px; }
+  .week-summary { border: 0; margin-top: 21px; padding-top: 15px; }
+  .today-actions .study-button { font-size: 1.095rem; }
+  #today-start[data-action="collections"], #today-secondary[data-action="discover"], #today-start[data-action="discover"] { font: 600 .9375rem/1.3 'DM Sans', sans-serif; }
+  .day-streak { padding-left: 14px; border-left: 1px solid var(--border-hover); }
+}
+@media (max-width: 640px) and (max-height: 550px) {
+  .study-hero { background-position: center 68%; padding-block: 24px; }
+  .study-hero h1 { font-size: clamp(2rem, 11vw, 3rem); }
+  .today-feature { gap: 12px; }
+  .today-actions { margin-top: 10px; }
+}
+@media (max-width: 400px) {
+  .popup-main { --inset: 13px; }
+  .today-actions { gap: 8px; }
+  .today-actions .study-button { font-size: 1rem; }
+  .goal-heading h2 { font-size: 1.3125rem; }
+  .day-streak { font-size: .8125rem; padding-left: 7px; }
+  .popup-tabs .tab-btn { font-size: .6875rem; }
+  #today-start[data-action="collections"], #today-secondary[data-action="discover"], #today-start[data-action="discover"] { font-size: .8125rem; }
+  .header-actions { gap: 1px; }
+  #today-progress { width: 54%; gap: 3px; }
+}
+@media (max-width: 520px) {
+  [data-large-text] .popup-tabs { flex-wrap: wrap; }
+  [data-large-text] .popup-tabs .tab-btn { flex-basis: 30%; padding: 5px 0 8px; font-size: .6875rem; }
+  [data-large-text] .popup-tabs .tab-btn svg { display: none; }
+  [data-large-text] .due-badge { position: static; }
+  [data-large-text] .popup-tabs .tab-btn { flex-direction: row; justify-content: center; }
+  [data-large-text] .today-actions { flex-direction: column; }
+  [data-large-text] .study-hero h1 { font-size: min(2rem, 12.5vw); }
+  [data-large-text] .study-hero:has(#today-plan-detail:not(:empty)) { background-image: linear-gradient(90deg, #041617ef, #04161759), url('../../assets/lamplight.webp'); }
+  [data-large-text] #today-plan-detail { max-width: 85%; }
+  [data-large-text] .day-streak { border-left: 0; padding-left: 0; }
+}
+
+/* A single prompt, with optional help, followed by feedback about this attempt. */
+#practice-tab .card-face { min-width: 0; border-top: 2px solid var(--border-hover); }
+#practice-tab .practice-mode-pill { font-size: .8125rem; }
+#practice-tab .practice-mode-pill.active { color: var(--text-main); }
+#practice-tab .practice-progress-label { font-size: .8125rem; }
+#practice-tab .practice-mode-description { font-size: .8125rem; }
+#practice-tab .card-face:not([inert]) { animation: paneEnter .23s ease-out; }
+#practice-tab .audio-play-btn, #practice-tab .play-example-btn, #practice-tab .translate-example-btn { min-height: 30px; min-width: 30px; }
+#practice-tab .clue-item { border-left-color: var(--border-hover); }
+#practice-tab .clue-label { color: var(--text-muted); letter-spacing: .075em; }
+#practice-definition, #back-definition-display { font: 500 1.125rem/1.5 'DM Sans', sans-serif; letter-spacing: -.01em; }
+#practice-example, #recall-front-example { font: italic 1.0625rem/1.48 var(--display-font); color: var(--text-main); }
+#first-letter-hint { order: 1; align-self: center; padding: 6px; min-height: 32px; font-size: .8125rem; }
+#practice-tab .spelling-metadata { align-items: center; gap: 8px; }
+#practice-tab .spelling-metadata .clue-item { background: none; border: 0; padding: 0; }
+#practice-tab .spelling-input-wrapper { border-top-color: var(--border); }
+#spelling-input:focus, #vault-search:focus, #spelling-rescue-input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+#recall-front-word, #back-word-display {
+  font: bold clamp(1.875rem, 8.6vw, 2.75rem)/1.13 var(--display-font);
+  color: var(--text-main);
+  letter-spacing: -.035em;
+}
+#back-word-display mark {
+  color: var(--primary);
+  background: var(--primary-glow);
+  border-radius: 3px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .1em;
+}
+#front-recall-content { gap: 12px; }
+#recall-front-hint { font-size: 1rem; color: var(--text-main); margin: 0; }
+.recall-example-clue { width: 100%; max-width: 420px; margin: 0; text-align: center; }
+.recall-example-clue summary { color: var(--primary); font-weight: 600; font-size: .875rem; padding: 5px 0; cursor: pointer; }
+#recall-front-example { margin: 5px 0 0; overflow-wrap: anywhere; }
+#reveal-recall-btn { min-height: 44px; font-size: 1rem; }
+.card-face .result-badge { font-size: .6875rem; }
+#spelling-retry { font-size: .8125rem; padding: 6px; }
+#spelling-rescue { margin-top: 0; gap: 9px; }
+.spelling-rescue-heading h3 { font-family: var(--display-font); font-size: 1.25rem; }
+#spelling-rescue-status:empty { display: none; }
+#spelling-rescue .spelling-rescue-word { padding: 9px 12px; line-height: 1.3; }
+#practice-tab .memory-note { border-left-color: var(--primary); }
+#practice-tab .memory-note .eyebrow { color: var(--primary-light); font-size: .625rem; }
+#practice-tab .memory-note p, #practice-tab .typed-answer { font-size: .875rem; }
+#practice-tab .typed-answer { order: -2; }
+#practice-tab [data-mode=recall] .back-details-list > .clue-header-flex { order: -2; }
+#practice-tab [data-mode=recall] #back-translation-row { order: -1; }
+#practice-tab [data-mode=recall] #back-definition-display { font-size: 1.125rem; }
+#practice-tab .srs-btn { font-size: .75rem; }
+@media (max-width: 640px) and (max-height: 720px) {
+  #practice-definition, #back-definition-display { font-size: 1rem; line-height: 1.4; }
+  #practice-tab .recall-example-clue { margin-top: 0; }
+  #practice-tab .recall-front-wrap { padding: 5px 0; gap: 10px; }
+  #practice-tab .practice-mode-pill { min-width: 0; padding-inline: 10px; }
+  #practice-tab .srs-btn { font-size: .6875rem; }
+  #back-word-display { font-size: 1.875rem; }
+}
+@media (max-width: 640px) and (max-height: 550px) {
+  /* Keep the clue and typing area together when Chrome caps the popup. */
+  [data-active-tab=practice-tab] .popup-main { padding-block: 6px; }
+  #practice-tab.active { row-gap: 6px; }
+  html:not([data-large-text]) #practice-tab > .page-intro { position: absolute; clip-path: inset(50%); }
+  html:not([data-large-text]) #practice-tab > .practice-progress-label { grid-area: 1 / 1; align-self: center; }
+  #practice-remaining { display: none; }
+  #practice-tab .practice-mode-pill { padding-block: 5px; }
+  #practice-tab .card-face { padding-block: 8px; }
+  .card-top-actions, .back-header-row { margin-bottom: 5px; }
+  .back-header-row { padding-bottom: 4px; }
+  #practice-more-details summary { padding-block: 2px; }
+  .front-clues, .back-details-list { gap: 5px; }
+  .clue-item, .memory-note { padding-block: 5px; }
+  .spelling-input-wrapper { margin-top: 5px; padding-top: 6px; }
+  #practice-tab .srs-btn { min-height: 50px; padding-block: 12px 4px; }
+  .srs-btn .srs-icon { display: none; }
+  html:not([data-large-text]) .srs-rating-wrapper { bottom: -6px; padding-block: 5px; margin-bottom: -5px; }
+}
+@media (max-width: 380px) {
+  #practice-tab > .page-intro h1 { font-size: 1.3125rem; }
+  #practice-tab .practice-mode-pill { font-size: .75rem; }
+  .spelling-rescue-actions { gap: 4px; }
+}
+
+/* The listening notebook keeps its art above the work, out of the way of reviews. */
+#ielts-tab .listening-scene {
+  border-radius: 12px;
+  padding: 22px 7%;
+  min-height: clamp(130px, 33vw, 230px);
+  justify-content: center;
+  background: #102122 url('../../assets/listening.webp') center 53% / cover no-repeat;
+  color: var(--parchment);
+}
+#ielts-tab .listening-scene h1 { font-size: clamp(1.75rem, 8vw, 3.125rem); line-height: 1; text-shadow: 0 2px 6px #0009; }
+.listening-scene span { display: block; }
+#ielts-tab:has(#ielts-editor[open]) .listening-scene { min-height: 90px; padding-block: 14px; }
+#ielts-tab:has(#ielts-editor[open]) h1 { font-size: 1.875rem; }
+#ielts-tab:has(#ielts-review:not([hidden])) .listening-scene { min-height: auto; margin: 0; padding: 0; background: none; color: var(--text-main); }
+#ielts-tab:has(#ielts-review:not([hidden])) .listening-scene h1 { font-size: 1.5rem; text-shadow: none; }
+#ielts-tab:has(#ielts-review:not([hidden])) .listening-scene span { display: inline; }
+.ielts-editor:not([open]) { padding: 0; border-color: var(--border-hover); background: transparent; border-radius: 7px; }
+.ielts-editor:not([open]) > summary { list-style: none; text-align: center; padding: 7px 10px; font-weight: 550; }
+.ielts-editor:not([open]) > summary::before { content: '+'; margin-right: 8px; }
+.ielts-editor:not([open]) > summary:hover { background: var(--surface-soft); }
+.ielts-library-heading > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+#ielts-tab .ielts-library-heading h2 { font-size: 1.35rem; }
+.ielts-library-heading p { margin: 0; font-size: .75rem; }
+.ielts-review-actions .study-button { flex: 1; min-height: 38px; padding: 7px 4px; }
+.ielts-list { gap: 0; }
+.ielts-list .ielts-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0;
+}
+.ielts-item .ielts-difference { grid-area: 1 / 1; margin: 0; }
+.ielts-item .ielts-word { font: 700 1.1875rem/1.35 var(--display-font); color: var(--danger); }
+.ielts-item .ielts-difference > div:last-child .ielts-word { color: var(--success); }
+.ielts-item ins { background: none; }
+.ielts-item .ielts-difference-arrow { margin: 0; }
+.ielts-item-heading { grid-area: 2 / 1; gap: 4px; }
+.ielts-item-heading .ielts-category { color: var(--text-muted); font-weight: 400; }
+.ielts-item-heading .small-note { font-size: .6875rem; }
+.ielts-item-footer { grid-area: 1 / 2 / 3; align-self: center; border: 0; padding: 0; gap: 4px; }
+#ielts-tab .ielts-item-footer button { min-width: 30px; justify-content: center; color: var(--text-muted); }
+#ielts-tab .ielts-item-footer button:hover { color: var(--primary); }
+.ielts-item .ielts-context, .ielts-item .ielts-reminder { grid-column: 1 / -1; margin: 5px 0 0; }
+@media (max-width: 640px) {
+  #ielts-tab .listening-scene { margin-inline: calc(-1 * var(--inset)); border-radius: 0; }
+  #ielts-tab:has(#ielts-review:not([hidden])) { padding-top: 12px; }
+  #ielts-tab, #ielts-notebook { gap: 10px; }
+  .ielts-library-heading { margin-top: 3px; }
+  #ielts-tab .ielts-filters .field, #ielts-tab .ielts-filters :is(input, select) { padding: 8px; }
+  .ielts-review-actions { gap: 8px; }
+}
+@media (max-width: 380px) {
+  .ielts-item-footer { flex-direction: column; }
+  .ielts-item .ielts-difference { gap: 4px; }
+  .ielts-item .ielts-word { font-size: 1rem; }
+}

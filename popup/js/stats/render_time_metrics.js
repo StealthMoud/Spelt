@@ -34,7 +34,8 @@ export function renderResponseTime(globalRtSum, globalRtCount, globalRtMin, glob
   }
 }
 
-export function renderStudyTime(globalRtSum, globalRtCount, todayStudyTimeMs, sessions, chartBuckets) {
+export function renderStudyTime(summary, chartBuckets) {
+  const { totalStudyTimeMs, todayStudyTimeMs, averageSessionMs, globalRtCount, globalRtSum } = summary;
   const elTotal = document.getElementById('study-total-time');
   const elAvg = document.getElementById('study-avg-session');
   const elToday = document.getElementById('study-today-time');
@@ -43,6 +44,7 @@ export function renderStudyTime(globalRtSum, globalRtCount, todayStudyTimeMs, se
 
   const formatStudyTime = (ms) => {
     if (!ms || isNaN(ms)) return '0s';
+    if (ms < 1000) return `${Math.round(ms)}ms`;
     const sec = Math.floor(ms / 1000);
     if (sec < 60) return `${sec}s`;
     const min = Math.floor(sec / 60);
@@ -50,29 +52,15 @@ export function renderStudyTime(globalRtSum, globalRtCount, todayStudyTimeMs, se
     return `${Math.floor(min / 60)}h ${min % 60}m`;
   };
 
-  if (sessions && sessions.length > 0) {
-    const totalMs = sessions.reduce((sum, s) => sum + (s.endTime - s.startTime), 0);
-    const avgMs = totalMs / sessions.length;
-    const startOfToday = new Date().setHours(0, 0, 0, 0);
-    const todayMs = sessions.filter(s => s.startTime >= startOfToday).reduce((sum, s) => sum + (s.endTime - s.startTime), 0);
-
-    if (elTotal) elTotal.textContent = formatStudyTime(totalMs);
-    if (elToday) elToday.textContent = formatStudyTime(todayMs);
-    if (elAvg) {
-      elAvg.textContent = avgMs / 1000 / 60 < 1 ? `${Math.round(avgMs / 1000)}s` : `${(avgMs / 1000 / 60).toFixed(1)}m`;
-      if (elAvg.nextElementSibling) elAvg.nextElementSibling.textContent = 'Avg Session';
-    }
-  } else {
-    if (elTotal) elTotal.textContent = formatStudyTime(globalRtSum);
-    if (elToday) elToday.textContent = formatStudyTime(todayStudyTimeMs);
-    if (elAvg) {
-      elAvg.textContent = globalRtCount > 0 ? (globalRtSum / globalRtCount < 1000 ? `${Math.round(globalRtSum / globalRtCount)}ms` : `${(globalRtSum / globalRtCount / 1000).toFixed(1)}s`) : '--';
-      if (elAvg.nextElementSibling) elAvg.nextElementSibling.textContent = 'Avg per Review';
-    }
+  if (elTotal) elTotal.textContent = formatStudyTime(totalStudyTimeMs);
+  if (elToday) elToday.textContent = formatStudyTime(todayStudyTimeMs);
+  if (elAvg) {
+    const average = averageSessionMs || (globalRtCount ? globalRtSum / globalRtCount : 0);
+    elAvg.textContent = average ? formatStudyTime(average) : '--';
+    if (elAvg.nextElementSibling) elAvg.nextElementSibling.textContent = averageSessionMs ? 'Avg Session' : 'Avg per Review';
   }
 
-  const hasData = (sessions && sessions.length > 0) || globalRtCount > 0;
-  if (hasData) {
+  if (totalStudyTimeMs > 0) {
     if (emptyMsg) emptyMsg.classList.add('hidden');
     if (trendContainer) {
       trendContainer.classList.remove('hidden');

@@ -1,7 +1,9 @@
 import { getWords } from '../shared/storage.js';
+import { localDay } from '../src/core/learning.js';
 import { selectDueCards } from '../src/core/selectors.js';
 import { initNavigation } from './js/navigation.js';
-import { initPractice, loadPracticeDeck, syncPracticeDeck, hasReviewedWord, getPracticeMode, refreshReviewedWordDay, clearReviewedWords } from './js/practice.js';
+import { initIelts, refreshIelts } from './js/ielts.js';
+import { initPractice, loadPracticeDeck, syncPracticeDeck, getPracticeMode, setPracticeVisible } from './js/practice.js';
 import { initVault, reloadVaultList } from './js/vault.js';
 import { initSettings } from './js/settings.js';
 import { initSandbox } from './js/sandbox.js';
@@ -17,38 +19,39 @@ import { initToday, renderToday, initStudyPreferences } from './js/today.js';
 document.addEventListener('DOMContentLoaded', async () => {
   const dueCountEl = document.getElementById('due-count'), totalCountEl = document.getElementById('total-count');
   let midnightTimerId = null;
+  let currentDay = localDay();
+  let statsVersion = 0;
 
   async function refreshStats() {
+    // IELTS has its own storage and review progress. Do not deserialize the
+    // vocabulary/history or rebuild hidden learning views while it is active.
+    if (document.getElementById('ielts-tab')?.classList.contains('active')) return;
     try {
-      refreshReviewedWordDay();
+      const version = ++statsVersion;
       const words = await getWords();
+      if (version !== statsVersion) return;
+      if (document.getElementById('ielts-tab')?.classList.contains('active')) return;
       const mode = getPracticeMode();
-      const dueCards = selectDueCards(words, mode, {
-        excludeIds: new Set(words.filter(w => hasReviewedWord(w.id, mode)).map(w => w.id))
-      });
-      const dueCount = dueCards.length;
+      const dueCount = selectDueCards(words, mode).length;
+      const dueWords = selectDueCards(words, 'both').length;
 
       dueCountEl.textContent = dueCount;
       totalCountEl.textContent = words.length;
       
       const badge = document.getElementById('popup-due-badge');
-      badge.classList.toggle('hidden', dueCount === 0);
-      if (dueCount > 0) {
-        badge.textContent = dueCount;
-        badge.style.display = 'block';
-      } else {
-        badge.style.display = 'none';
-      }
-      await Promise.all([renderStats(), renderToday()]);
+      badge.classList.toggle('hidden', dueWords === 0);
+      badge.textContent = dueWords > 99 ? '99+' : String(dueWords);
+      badge.setAttribute('aria-label', `${dueWords} ${dueWords === 1 ? 'word' : 'words'} due`);
+      await Promise.all([renderStats(), renderToday(words)]);
     } catch (e) { console.error(e); }
   }
 
   async function refreshAfterDailyRollover() {
+    currentDay = localDay();
     await refreshStats();
     const activeTab = document.querySelector('.tab-btn.active')?.getAttribute('data-tab');
     if (activeTab === 'practice-tab') await loadPracticeDeck();
     else if (activeTab === 'vault-tab') await reloadVaultList();
-    else if (activeTab === 'stats-tab') await renderStats();
   }
 
   function msUntilNextLocalMidnight() {
@@ -61,27 +64,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   function scheduleMidnightRollover() {
     if (midnightTimerId) clearTimeout(midnightTimerId);
     midnightTimerId = setTimeout(async () => {
-      clearReviewedWords();
       await refreshAfterDailyRollover();
       scheduleMidnightRollover();
     }, msUntilNextLocalMidnight());
   }
 
   async function catchMissedDailyRollover() {
-    if (refreshReviewedWordDay()) {
+    if (currentDay !== localDay()) {
       await refreshAfterDailyRollover();
       scheduleMidnightRollover();
     }
   }
 
   initNavigation(async (targetTab) => {
+    setPracticeVisible(targetTab === 'practice-tab' && !document.hidden);
+    if (targetTab === 'ielts-tab') {
+      await refreshIelts();
+      return;
+    }
     await refreshStats();
+    if (document.documentElement.dataset.activeTab !== targetTab) return;
     if (targetTab === 'practice-tab') await syncPracticeDeck();
     else if (targetTab === 'vault-tab') await reloadVaultList();
-    else if (targetTab === 'stats-tab') await renderStats();
   });
-  initToday(async () => { await reloadVaultList(); await loadPracticeDeck(); await refreshStats(); });
+  initToday(syncPracticeDeck);
   await initStudyPreferences();
+  await initIelts();
   
   await initPractice(() => refreshStats());
   
@@ -105,6 +113,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   scheduleMidnightRollover();
   window.addEventListener('focus', () => { catchMissedDailyRollover().catch(console.error); });
   document.addEventListener('visibilitychange', () => {
+    setPracticeVisible(document.documentElement.dataset.activeTab === 'practice-tab' && !document.hidden);
     if (document.visibilityState === 'visible') {
       catchMissedDailyRollover().catch(console.error);
     }
@@ -112,7 +121,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /** Pull every view back in line with what is actually in storage. */
   async function refreshEverything() {
-    await Promise.all([refreshStats(), syncPracticeDeck(), reloadVaultList()]);
+    if (document.getElementById('ielts-tab')?.classList.contains('active')) {
+      await refreshIelts();
+      return;
+    }
+    await Promise.all([refreshStats(), syncPracticeDeck(), reloadVaultList(), refreshIelts()]);
   }
 
   const refreshBtn = document.getElementById('popup-refresh-btn');
@@ -168,7 +181,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Only the word list can change what these two show; the activity records
     // cannot, so re-rendering them on a session write would be wasted work.
-    if (!changes.spelt_words) return;
+    if (!changes.spelt_words || document.documentElement.dataset.activeTab !== activeTab) return;
     if (activeTab === 'practice-tab') {
       await syncPracticeDeck();
     } else if (activeTab === 'vault-tab') {

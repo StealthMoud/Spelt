@@ -1,0 +1,21 @@
+            <section id="spelling-rescue" class="spelling-rescue hidden" aria-labelledby="spelling-rescue-title">
+              <div class="spelling-rescue-heading">
+                <h3 id="spelling-rescue-title">Try this spelling</h3>
+                <span id="spelling-rescue-count" class="spelling-rescue-count"></span>
+              </div>
+              <progress id="spelling-rescue-progress" class="spelling-rescue-progress" max="3" value="0" aria-label="Spelling rescue rounds completed"></progress>
+              <p id="spelling-rescue-instruction" class="spelling-rescue-instruction"></p>
+              <p id="spelling-rescue-word" class="spelling-rescue-word" aria-label="Correct spelling with tricky letters highlighted"></p>
+              <p id="spelling-rescue-cue" class="spelling-rescue-cue hidden"></p>
+              <form id="spelling-rescue-form" class="spelling-rescue-form">
+                <label id="spelling-rescue-label" for="spelling-rescue-input">Copy the spelling</label>
+                <input type="text" id="spelling-rescue-input" class="field" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="spelling-rescue-instruction spelling-rescue-status">
+                <div class="spelling-rescue-actions">
+                  <button type="submit" id="spelling-rescue-submit" class="study-button primary">Cover &amp; continue</button>
+                  <button type="button" id="spelling-rescue-listen" class="study-button">Listen</button>
+                  <button type="button" id="spelling-rescue-back" class="quiet-link" hidden>Back to answer</button>
+                  <button type="button" id="spelling-rescue-peek" class="quiet-link hidden">Show spelling</button>
+                </div>
+              </form>
+              <p id="spelling-rescue-status" class="spelling-rescue-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </section>

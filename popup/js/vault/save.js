@@ -1,4 +1,5 @@
-import { addWord, getWords, fetchDynamicDefinition, atomicUpdate, getNextReviewDate } from '../../../shared/storage.js';
+import { setWordMastery } from '../../../src/core/srs.js';
+import { addWord, getWords, fetchDynamicDefinition, atomicUpdate } from '../../../shared/storage.js';
 import { showConfirm } from './confirm.js';
 import { closeModal } from './modal.js';
 
@@ -42,29 +43,11 @@ export async function saveWord(e, currentFormMisspellings, reloadCallback, onVau
               mastered,
               misspellings: currentFormMisspellings
             };
-            if (mastered && !wasMastered) {
-              freshList[idx].rep = 0;
-              freshList[idx].interval = 30;
-              freshList[idx].nextDate = getNextReviewDate(30);
-            } else if (!mastered && wasMastered) {
-              freshList[idx].mastered = false;
-              freshList[idx].rep = 0;
-              freshList[idx].interval = 1;
-              freshList[idx].nextDate = Date.now();
-            }
+            if (mastered !== Boolean(wasMastered)) setWordMastery(freshList[idx], mastered);
           }
         });
       } else {
-        const addedWord = await addWord({ word, definition, transcription, translation, partOfSpeech, example, notes, level, practiceType, mastered, misspellings: currentFormMisspellings });
-        if (mastered) {
-          await atomicUpdate(async (list) => {
-            const wObj = list.find(w => w.id === addedWord.id);
-            if (wObj) {
-              wObj.interval = 30;
-              wObj.nextDate = getNextReviewDate(30);
-            }
-          });
-        }
+        await addWord({ word, definition, transcription, translation, partOfSpeech, example, notes, level, practiceType, mastered, misspellings: currentFormMisspellings });
       }
       closeModal();
       await reloadCallback();

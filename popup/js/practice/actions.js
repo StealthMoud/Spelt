@@ -1,10 +1,12 @@
-import { getFallbackExample, computeErrorWeight, calcSM2, getSpellingVariant, areSpellingVariants, getStored } from '../../../shared/storage.js';
-import { getDueCards, getOnDeckUpdated, setLastSpellingResult, getPracticeMode } from './state.js';
+import { isFallbackExample, computeErrorWeight, calcSM2, getSpellingVariant, areSpellingVariants, getStored } from '../../../shared/storage.js';
+import { spellingFocus } from '../../../src/core/spelling_rescue.js';
+import { getDueCards, getOnDeckUpdated, setLastSpellingResult, getLastSpellingResult, getPracticeMode } from './state.js';
 import { spellingTip } from '../../../src/core/collections.js';
 import { isAnswerCorrect } from './answer.js';
 import { renderAudioButtons } from './helpers.js';
 import { isGeminiConfigured, generateMisspellingFeedbackStream } from './ai_helpers.js';
 import { escapeHtml } from '../../../shared/dom.js';
+import { startSpellingRescue, isSpellingRescuePending, focusSpellingRescue, syncSpellingRescue } from './spelling_rescue.js';
 
 // ── Shared helpers ──────────────────────────────────────────────────
 
@@ -79,8 +81,20 @@ export function populateBackFace(card) {
   const note = card.notes || spellingTip(card.word);
   document.getElementById('spelling-memory-note').classList.toggle('hidden', !note);
   document.getElementById('spelling-memory-text').textContent = note;
-  document.getElementById('back-word-display').textContent = card.word;
-  document.getElementById('back-definition-display').textContent = card.definition || '';
+  const word = document.getElementById('back-word-display');
+  const typed = document.getElementById('spelling-input').value.trim();
+  if (getPracticeMode() === 'spelling' && !getLastSpellingResult() && typed) {
+    const { before, focus, after } = spellingFocus(card.word, typed);
+    const letters = document.createElement('mark');
+    letters.textContent = focus;
+    word.replaceChildren(before, letters, after);
+  } else {
+    word.textContent = card.word;
+  }
+  document.getElementById('back-transcription-display').textContent = card.transcription || '';
+  const definition = document.getElementById('back-definition-display');
+  definition.textContent = card.definition || '';
+  definition.closest('.clue-header-flex').hidden = !card.definition;
   
   const efEl = document.getElementById('back-card-ef');
   if (efEl) efEl.textContent = Number((getPracticeMode() === 'recall' ? card.meaningEf : card.ef) || 2.5).toFixed(2);
@@ -106,7 +120,7 @@ export function populateBackFace(card) {
   const backLevelRow = document.getElementById('back-level-row');
   const backLevelDisplay = document.getElementById('back-level-display');
   if (backLevelRow && backLevelDisplay) {
-    const activeLevel = card.level || document.getElementById('practice-level')?.textContent;
+    const activeLevel = card.level;
     if (activeLevel) {
       backLevelDisplay.textContent = activeLevel;
       backLevelRow.classList.remove('hidden');
@@ -133,7 +147,7 @@ export function populateBackFace(card) {
   const backTransContainer = document.getElementById('back-example-translation-container');
   const backTransDisplay = document.getElementById('back-example-translation-display');
   const backTranslateBtn = document.getElementById('back-translate-btn');
-  const rawExample = card.example || getFallbackExample(card.word, card.partOfSpeech);
+  const rawExample = isFallbackExample(card.word, card.example) ? '' : card.example;
   if (rawExample) {
     document.getElementById('back-example-display').textContent = rawExample;
     backExampleContainer.classList.remove('hidden');
@@ -154,6 +168,7 @@ export function populateBackFace(card) {
   if (audioContainer) {
     audioContainer.innerHTML = renderAudioButtons(card.word);
   }
+  syncSpellingRescue(card);
 }
 
 function updateSrsHints(hardInt, goodInt, easyInt, recommendSelector) {
@@ -174,13 +189,19 @@ function flipCard() {
   card.classList.add('flipped');
   card.querySelector('.card-front').inert = true;
   card.querySelector('.card-back').inert = false;
-  setTimeout(() => { document.querySelector('#practice-tab .srs-recommend')?.focus(); }, 200);
+  document.getElementById('practice-more-details').open = window.matchMedia('(min-height: 850px)').matches;
+  if (isSpellingRescuePending()) focusSpellingRescue();
+  else {
+    document.querySelector('.popup-main').scrollTop = 0;
+    document.getElementById('back-word-display').focus({ preventScroll: true });
+  }
 }
 
 // ── Spelling Mode: check typed answer, populate back, flip ──────────
 
 export function checkSpelling() {
-  if (document.getElementById('popup-deck-card').classList.contains('flipped')) return;
+  const deck = document.getElementById('popup-deck-card');
+  if (getPracticeMode() !== 'spelling' || deck.dataset.mode !== 'spelling' || deck.classList.contains('flipped')) return;
   const dueCards = getDueCards();
   const card = dueCards[0];
   if (!card) return;
@@ -207,18 +228,19 @@ export function checkSpelling() {
       }
       badge.className = 'result-badge success';
     } else {
-      badge.textContent = 'Let’s learn this one'; badge.className = 'result-badge danger';
+      badge.textContent = typed ? 'Check the letters' : 'Answer'; badge.className = 'result-badge danger';
     }
   }
   if (typedDisplay) {
     typedDisplay.textContent = typed || '(Blank)';
     typedDisplay.style.color = isOk ? 'var(--success)' : 'var(--danger)';
-    if (typedDisplay.parentElement) typedDisplay.parentElement.classList.remove('hidden');
+    typedDisplay.parentElement.classList.toggle('hidden', exactMatch);
   }
   getOnDeckUpdated()?.();
 
   // Populate shared back face
   populateBackFace(card);
+  const needsRescue = startSpellingRescue(card, typed, isOk);
 
   // AI coaching for a wrong answer.
   //
@@ -230,7 +252,7 @@ export function checkSpelling() {
   const fbRow = document.getElementById('ai-feedback-row');
   const fbText = document.getElementById('ai-feedback-text');
   if (fbRow && fbText) {
-    if (isOk) {
+    if (isOk || needsRescue) {
       fbRow.classList.add('hidden');
     } else {
       mountCoachButton(fbRow, fbText, card, typed);
@@ -263,13 +285,18 @@ export function checkSpelling() {
 // ── Recall Mode: populate back (no typed answer), flip ─────────────
 
 export function revealRecall() {
+  const deck = document.getElementById('popup-deck-card');
+  if (getPracticeMode() !== 'recall' || deck.dataset.mode !== 'recall' || deck.classList.contains('flipped')) return;
   const dueCards = getDueCards();
   const card = dueCards[0];
   if (!card) return;
 
   // Hide spelling-specific UI
   const badge = document.getElementById('spelling-result-badge');
-  if (badge) badge.classList.add('hidden');
+  if (badge) {
+    badge.textContent = 'Meaning';
+    badge.className = 'result-badge meaning';
+  }
   const typedDisplay = document.getElementById('user-typed-display');
   if (typedDisplay && typedDisplay.parentElement) typedDisplay.parentElement.classList.add('hidden');
 

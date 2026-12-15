@@ -2,8 +2,6 @@ import { getLocalDateString } from '../../../shared/storage.js';
 import { findBucketForDate } from './date_buckets.js';
 
 export function calculateSummary(words, sandboxActivity, chartBuckets, sessions) {
-  const hasSessions = Array.isArray(sessions) && sessions.some(s => s.startTime && s.endTime && s.endTime > s.startTime);
-  
   chartBuckets.forEach(b => {
     b.created = 0; b.rtSum = 0; b.rtCount = 0; b.sandboxChecks = 0; b.sandboxCorrect = 0;
     b.studyTimeMs = 0;
@@ -15,24 +13,16 @@ export function calculateSummary(words, sandboxActivity, chartBuckets, sessions)
   const studyTimeActivity = {};
   
   let globalRtSum = 0, globalRtCount = 0, globalRtMax = 0, globalRtMin = Infinity;
-  let todayStudyTimeMs = 0;
   const todayDateStr = getLocalDateString();
-
-  if (Array.isArray(sessions)) {
-    sessions.forEach(s => {
-      if (s.startTime && s.endTime && s.endTime > s.startTime) {
-        const duration = s.endTime - s.startTime;
-        const sDateStr = getLocalDateString(new Date(s.startTime));
-        studyTimeActivity[sDateStr] = (studyTimeActivity[sDateStr] || 0) + duration;
-        
-        const matchingBucket = chartBuckets.find(b => 
-          (b.type === 'day' && b.dateStr === sDateStr) ||
-          (b.type === 'week' && s.startTime >= b.weekStart.getTime() && s.startTime <= b.weekEnd.getTime()) ||
-          (b.type === 'month' && b.dateStr === `${new Date(s.startTime).getFullYear()}-${String(new Date(s.startTime).getMonth() + 1).padStart(2, '0')}`)
-        );
-        if (matchingBucket) matchingBucket.studyTimeMs += duration;
-      }
-    });
+  const sessionTimeByDay = {};
+  let sessionTime = 0, timedSessions = 0;
+  for (const session of sessions || []) {
+    const duration = session.activeMs ?? (session.endTime - session.startTime);
+    if (!session.startTime || !Number.isFinite(duration) || duration <= 0) continue;
+    const day = getLocalDateString(session.startTime);
+    sessionTimeByDay[day] = (sessionTimeByDay[day] || 0) + duration;
+    sessionTime += duration;
+    timedSessions++;
   }
 
   words.forEach(w => {
@@ -44,49 +34,52 @@ export function calculateSummary(words, sandboxActivity, chartBuckets, sessions)
         const isCorrect = typeof h.correct === 'boolean' ? h.correct : h.q >= 3;
         if (isCorrect) correctReviews++;
 
-        if (h.date) {
-          const hDateStr = (typeof h.date === 'string' && h.date.includes('-')) ? h.date : getLocalDateString(new Date(Number(h.date)));
-          reviewActivity[hDateStr] = (reviewActivity[hDateStr] || 0) + 1;
-          if (hDateStr === todayDateStr && h.rt) todayStudyTimeMs += h.rt;
-          if (!studyTimeActivity[hDateStr] && h.rt && typeof h.rt === 'number') studyTimeActivity[hDateStr] = (studyTimeActivity[hDateStr] || 0) + h.rt;
-        }
-
         if (h.q < 3) buttonCounts.again++; else if (h.q === 3) buttonCounts.hard++; else if (h.q === 4) buttonCounts.good++; else if (h.q === 5) buttonCounts.easy++;
 
-        if (h.rt && typeof h.rt === 'number') {
+        if (!h.date) return;
+        const date = typeof h.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.date)
+          ? new Date(h.date + 'T00:00:00') : new Date(Number(h.date) || h.date);
+        if (!Number.isFinite(date.getTime())) return;
+        const day = getLocalDateString(date);
+        reviewActivity[day] = (reviewActivity[day] || 0) + 1;
+        const bucket = findBucketForDate(date, chartBuckets);
+        if (bucket) {
+          bucket.total++;
+          if (isCorrect) bucket.correct++; else bucket.incorrect++;
+        }
+        if (Number.isFinite(h.rt) && h.rt > 0) {
+          studyTimeActivity[day] = (studyTimeActivity[day] || 0) + h.rt;
           globalRtSum += h.rt; globalRtCount++;
           globalRtMax = Math.max(globalRtMax, h.rt); globalRtMin = Math.min(globalRtMin, h.rt);
-          const bRt = findBucketForDate(h.date, chartBuckets); if (bRt) { bRt.rtSum += h.rt; bRt.rtCount++; }
-        }
-
-        if (h.date) {
-          const rDate = new Date(h.date), rTime = rDate.getTime();
-          const matchingBucket = chartBuckets.find(b => 
-            (b.type === 'day' && b.dateStr === getLocalDateString(rDate)) ||
-            (b.type === 'week' && rTime >= b.weekStart.getTime() && rTime <= b.weekEnd.getTime()) ||
-            (b.type === 'month' && b.dateStr === `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`)
-          );
-
-          if (matchingBucket) {
-            matchingBucket.total++;
-            if (isCorrect) matchingBucket.correct++; else matchingBucket.incorrect++;
-            if (!hasSessions && h.rt && typeof h.rt === 'number') matchingBucket.studyTimeMs += h.rt;
-          }
+          if (bucket) { bucket.rtSum += h.rt; bucket.rtCount++; }
         }
       });
     }
   });
 
+  // Use one source per day. Legacy sessions can fill gaps in untimed history.
+  for (const [day, duration] of Object.entries(sessionTimeByDay)) {
+    studyTimeActivity[day] ??= duration;
+  }
+  let totalStudyTimeMs = 0;
+  for (const [day, duration] of Object.entries(studyTimeActivity)) {
+    totalStudyTimeMs += duration;
+    const bucket = findBucketForDate(new Date(day + 'T00:00:00'), chartBuckets);
+    if (bucket) bucket.studyTimeMs += duration;
+  }
+
   let globalSandboxChecks = 0, globalSandboxCorrect = 0, globalSandboxToday = 0;
   Object.entries(sandboxActivity).forEach(([dk, s]) => {
     globalSandboxChecks += s.checks || 0; globalSandboxCorrect += s.correct || 0;
     if (dk === todayDateStr) globalSandboxToday = s.checks || 0;
-    const b = findBucketForDate(new Date(dk), chartBuckets); if (b) { b.sandboxChecks += s.checks || 0; b.sandboxCorrect += s.correct || 0; }
+    const b = findBucketForDate(new Date(dk + 'T00:00:00'), chartBuckets); if (b) { b.sandboxChecks += s.checks || 0; b.sandboxCorrect += s.correct || 0; }
   });
 
   return {
     totalReviews, correctReviews, buttonCounts, reviewActivity, studyTimeActivity,
-    globalRtSum, globalRtCount, globalRtMax, globalRtMin, todayStudyTimeMs,
+    globalRtSum, globalRtCount, globalRtMax, globalRtMin,
+    totalStudyTimeMs, todayStudyTimeMs: studyTimeActivity[todayDateStr] || 0,
+    averageSessionMs: timedSessions ? sessionTime / timedSessions : 0,
     globalSandboxChecks, globalSandboxCorrect, globalSandboxToday
   };
 }

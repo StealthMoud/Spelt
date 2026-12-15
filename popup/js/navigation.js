@@ -1,6 +1,6 @@
 import { stopAiStatusMonitor } from './settings.js';
 
-const TAB_IDS = ['today-tab', 'sandbox-tab', 'practice-tab', 'vault-tab', 'stats-tab', 'settings-tab'];
+const TAB_IDS = ['today-tab', 'sandbox-tab', 'practice-tab', 'ielts-tab', 'vault-tab', 'stats-tab', 'settings-tab'];
 
 function getInitialTab() {
   const route = window.location.hash.slice(1).split('/')[0];
@@ -10,7 +10,8 @@ function getInitialTab() {
 }
 
 export function initNavigation(onTabChanged) {
-  const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+  // Keep the keyboard sequence stable when utility tabs move to the header.
+  const tabs = TAB_IDS.map(id => document.getElementById(`${id}-button`));
   const panes = Array.from(document.querySelectorAll('.tab-pane'));
 
   const activateTab = (target, { focusTab = false } = {}) => {
@@ -50,6 +51,7 @@ export function initNavigation(onTabChanged) {
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => activateTab(tab.dataset.tab));
     tab.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       let nextIndex = null;
       if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
       else if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
@@ -64,6 +66,8 @@ export function initNavigation(onTabChanged) {
 
   window.addEventListener('keydown', event => {
     if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    if (event.defaultPrevented || document.querySelector('dialog[open]') ||
+        event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const activeIndex = tabs.findIndex(tab => tab.classList.contains('active'));
     if (activeIndex < 0) return;
     const step = event.key === 'ArrowLeft' ? -1 : 1;

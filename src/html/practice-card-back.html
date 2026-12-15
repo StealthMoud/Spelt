@@ -1,8 +1,16 @@
           <!-- Back Face -->
           <div class="card-face card-back">
-            <button class="practice-edit-btn icon-btn card-edit-btn-top" title="Edit Word" aria-label="Edit Word">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"/></svg>
-            </button>
+            <div class="card-top-actions">
+              <div id="spelling-result-badge" class="result-badge success" role="status"></div>
+              <button type="button" id="spelling-retry" class="quiet-link" hidden>Cover &amp; retry</button>
+              <button type="button" class="practice-edit-btn icon-btn card-edit-btn" title="Edit Word" aria-label="Edit Word">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"/></svg>
+              </button>
+              <button type="button" class="practice-delete-btn icon-btn" title="Delete word" aria-label="Delete word from library">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg-sm"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg>
+              </button>
+            </div>
+<!-- INCLUDE practice-spelling-rescue.html -->
             <div class="back-header-row back-header-pad">
               <div class="back-header-flex">
                 <div class="flex-items-center-gap">
@@ -10,60 +18,64 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-svg-sm"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <span>AI Hint</span>
                   </button>
-                  <h3 id="back-word-display" class="word-title-reset"></h3>
+                  <h3 id="back-word-display" class="word-title-reset" tabindex="-1" aria-describedby="spelling-result-badge back-definition-display"></h3>
                 </div>
-                <div id="spelling-result-badge" class="result-badge success">Correct</div>
               </div>
               <span id="back-transcription-display" class="back-transcription-text"></span>
               <div id="back-audio-container"></div>
               <p id="back-spelling-variants-row" class="back-variant-text hidden"></p>
             </div>
             <div class="back-details-list">
-              <div id="spelling-memory-note" class="memory-note hidden"><span class="eyebrow">A WAY TO REMEMBER</span><p id="spelling-memory-text"></p></div>
-              <p><strong>You typed:</strong> <span id="user-typed-display"></span></p>
+              <div id="spelling-memory-note" class="memory-note hidden"><span class="eyebrow">MEMORY TIP</span><p id="spelling-memory-text"></p></div>
+              <p class="typed-answer">You typed <span id="user-typed-display"></span></p>
               <div class="clue-header-flex">
-                <p class="text-margin-reset"><strong>Definition:</strong> <span id="back-definition-display"></span></p>
+                <p class="text-margin-reset"><span id="back-definition-display"></span></p>
                 <button type="button" id="back-play-definition-btn" class="play-example-btn" title="Pronounce Definition" aria-label="Pronounce Definition">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                 </button>
               </div>
-              <p><strong>Part of Speech:</strong> <span id="back-part-of-speech-display" class="clue-pos-text"></span></p>
               <p id="back-translation-row" class="hidden"><strong>Translation:</strong> <span id="back-translation-display"></span></p>
-              <p id="back-level-row" class="hidden"><strong>Level:</strong> <span id="back-level-display" class="clue-level-text"></span></p>
-              <div id="back-example-container" class="hidden">
-                <div class="clue-header-flex">
-                  <p class="text-margin-reset"><strong>Example:</strong></p>
-                  <div class="flex-gap-xs">
-                    <button type="button" id="back-play-example-btn" class="play-example-btn" title="Pronounce Example" aria-label="Pronounce Example">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </button>
-                    <button type="button" id="back-translate-btn" class="translate-example-btn" title="Translate Example" aria-label="Translate Example">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
-                    </button>
+              <details id="practice-more-details">
+                <summary>Word details and history</summary>
+                <div class="more-details-content">
+                  <p><strong>Part of speech:</strong> <span id="back-part-of-speech-display" class="clue-pos-text"></span></p>
+                  <p id="back-level-row" class="hidden"><strong>Level:</strong> <span id="back-level-display" class="clue-level-text"></span></p>
+                  <div id="back-example-container" class="hidden">
+                    <div class="clue-header-flex">
+                      <p class="text-margin-reset"><strong>Example:</strong></p>
+                      <div class="flex-gap-xs">
+                        <button type="button" id="back-play-example-btn" class="play-example-btn" title="Pronounce Example" aria-label="Pronounce Example">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        </button>
+                        <button type="button" id="back-translate-btn" class="translate-example-btn" title="Translate Example" aria-label="Translate Example">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <p id="back-example-display" class="clue-example-text"></p>
+                    <p id="back-example-translation-container" class="text-mt-xs hidden">
+                      <strong>Translation:</strong> <span id="back-example-translation-display"></span>
+                    </p>
+                  </div>
+                  <div id="past-misspellings-container" class="hidden">
+                    <p><strong>Past errors:</strong> <span id="back-misspellings-display" class="text-danger-weight"></span></p>
+                  </div>
+                  <div class="back-card-metrics text-muted-xs">
+                    <span title="The review scheduler’s spacing multiplier">Review spacing: <strong id="back-card-ef">2.50</strong></span>
+                    <span class="metric-sep">·</span>
+                    <span>Past mistakes: <strong id="back-card-lapses">0</strong></span>
                   </div>
                 </div>
-                <p id="back-example-display" class="clue-example-text"></p>
-                <p id="back-example-translation-container" class="text-mt-xs hidden">
-                  <strong>Translation:</strong> <span id="back-example-translation-display"></span>
-                </p>
-              </div>
-              <div id="past-misspellings-container" class="hidden">
-                <p><strong>Past errors:</strong> <span id="back-misspellings-display" class="text-danger-weight"></span></p>
-              </div>
-              <div class="back-card-metrics text-muted-xs">
-                <span title="The review scheduler’s spacing multiplier">Review spacing: <strong id="back-card-ef">2.50</strong></span>
-                <span class="metric-sep">·</span>
-                <span>Past mistakes: <strong id="back-card-lapses">0</strong></span>
-              </div>
+              </details>
             </div>
 
             <!-- SRS Buttons -->
-            <div class="srs-rating-wrapper">
+            <div class="srs-rating-wrapper" role="group" aria-label="Choose a rating to save this review">
               <button class="srs-btn srs-again" data-score="1" aria-label="Rate 1: Again">
                 <kbd class="srs-kbd">1</kbd>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="srs-icon"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                 <span>Again</span>
-                <small class="srs-hint">Incorrect</small>
+                <small class="srs-hint">Retry</small>
               </button>
               <button class="srs-btn srs-hard" data-score="3" aria-label="Rate 2: Hard">
                 <kbd class="srs-kbd">2</kbd>
@@ -92,8 +104,7 @@
             </div>
             <div class="keyboard-hint-strip" aria-label="Keyboard Shortcuts Hint">
               <span><kbd>1–5</kbd> Rate</span>
-              <span><kbd>Space</kbd> Answer/Audio</span>
-              <span><kbd>Enter</kbd> Check</span>
-              <span><kbd>Esc</kbd> Reset</span>
+              <span><kbd>R</kbd> Listen</span>
+              <span><kbd>T</kbd> Translate</span>
             </div>
           </div>

@@ -2,12 +2,15 @@ import { getWords, resetDb, atomicUpdate } from '../../../shared/storage.js';
 import { showConfirm, showImportOptionsModal } from '../vault.js';
 import { normalizeBackupMetadata, normalizeImportedWord, validateBackupShape } from '../../../src/data/backup.js';
 
+import { getIeltsMistakes, importIeltsMistakes } from '../../../src/data/ielts.js';
+import { normalizeIeltsBackup } from '../../../src/core/ielts.js';
+
 const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 
 export async function exportDb() {
   showConfirm(
     'Export Database (Backup)',
-    'This will compile your entire Spelt vocabulary list, practice history, and activity streaks into a single JSON file and download it to your computer. Proceed?',
+    'This will compile your entire Spelt vocabulary list, IELTS word mistakes, practice history, and activity streaks into a single JSON file and download it to your computer. Proceed?',
     async () => {
       try {
         const words = await getWords();
@@ -25,7 +28,8 @@ export async function exportDb() {
           sandboxActivity = res.spelt_sandbox_activity || {};
         }
         const dataPackage = { 
-          words, 
+          words,
+          ielts_mistakes: await getIeltsMistakes(),
           activity, 
           streak, 
           sessions, 
@@ -66,6 +70,7 @@ export async function importDb(e, onDbRestoredCallback) {
       const backupShape = validateBackupShape(parsed);
       const isFullBackup = backupShape.isFullBackup;
       importedWords = backupShape.words;
+      const ieltsMistakes = normalizeIeltsBackup(isFullBackup ? parsed.ielts_mistakes : undefined);
 
       if (isFullBackup) {
         ({ activity, streak, sessions, sandboxActivity } = normalizeBackupMetadata(parsed));
@@ -180,7 +185,8 @@ export async function importDb(e, onDbRestoredCallback) {
           }
         }
 
-        showConfirm('Import complete', `Added ${addedCount} new items and updated ${updatedCount} existing items.`, null, false);
+        const ieltsAdded = ieltsMistakes.length ? await importIeltsMistakes(ieltsMistakes) : 0;
+        showConfirm('Import complete', `Added ${addedCount} new vocabulary items and updated ${updatedCount} existing items. Added ${ieltsAdded} IELTS mistakes.`, null, false);
         if (onDbRestoredCallback) {
           await onDbRestoredCallback();
         }
@@ -190,12 +196,12 @@ export async function importDb(e, onDbRestoredCallback) {
         showConfirm(
           'Import & Merge Library',
           'This will merge the chosen backup file into your existing library. Existing words will be updated with any new translations/examples, but their spacing and history will be preserved. No data will be wiped. Proceed?',
-          () => processImport(null)
+          () => processImport(null).catch(error => showConfirm('Import Error', 'Import failed: ' + error.message, null, false))
         );
 
       } else {
         showImportOptionsModal(async (choice) => {
-          await processImport(choice);
+          await processImport(choice).catch(error => showConfirm('Import Error', 'Import failed: ' + error.message, null, false));
         });
       }
     } catch (err) {
@@ -209,10 +215,10 @@ export async function importDb(e, onDbRestoredCallback) {
 export async function wipeDb(onDbRestoredCallback) {
   showConfirm(
     'Wipe Database',
-    'Are you sure you want to delete all words and activity data? Type DELETE to confirm. This action cannot be undone.',
+    'Are you sure you want to delete all words, IELTS mistakes, and activity data? Type DELETE to confirm. This action cannot be undone.',
     async () => {
       await resetDb();
-      showConfirm('Data erased', 'Your words, review history, sessions, and learning statistics were erased.', null, false);
+      showConfirm('Data erased', 'Your words, IELTS mistakes, review history, sessions, and learning statistics were erased.', null, false);
       if (onDbRestoredCallback) {
         await onDbRestoredCallback();
       }

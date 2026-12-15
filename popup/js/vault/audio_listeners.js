@@ -1,5 +1,4 @@
 import { playWordAudio } from '../../../shared/storage.js';
-import { closeModal } from './modal.js';
 
 export function registerAudioListeners() {
   const playUK = (e) => {
@@ -16,20 +15,14 @@ export function registerAudioListeners() {
   document.getElementById('form-play-uk')?.addEventListener('click', playUK);
   document.getElementById('form-play-us')?.addEventListener('click', playUS);
 
-  window.addEventListener('keydown', (e) => {
-    const modal = document.getElementById('word-form-modal');
-    if (!modal || modal.classList.contains('hidden')) return;
-    if (e.key === ' ' || e.key === 'Escape') {
-      const active = document.activeElement;
-      const isTyping = active && (active.tagName === 'TEXTAREA' || (active.tagName === 'INPUT' && ['text', 'search'].includes(active.type)));
-      if (isTyping) return;
-      e.preventDefault(); e.stopPropagation();
-      if (e.key === ' ') {
-        const word = document.getElementById('form-word')?.value.trim();
-        if (word) playWordAudio(word, 'us').catch(err => console.error(err));
-      } else if (e.key === 'Escape') {
-        closeModal();
-      }
-    }
+  const modal = document.getElementById('word-form-modal');
+  // Escape can close a native dialog directly, including while typing.
+  modal.addEventListener('close', () => {
+    if (!modal.open) modal.classList.add('hidden');
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.key !== ' ' || event.defaultPrevented || event.isComposing || event.repeat) return;
+    if (event.target.closest('button, a, input, textarea, select, summary, [contenteditable]')) return;
+    playUS(event);
   });
 }

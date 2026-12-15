@@ -107,6 +107,9 @@ export async function resetDb() {
   const reset = async () => {
     await atomicUpdate(async words => words.splice(0, words.length));
     await Promise.all([
+      typeof navigator !== 'undefined' && navigator.locks?.request
+        ? navigator.locks.request('spelt_ielts_write', () => setStored('spelt_ielts_mistakes', []))
+        : setStored('spelt_ielts_mistakes', []),
       setStored('spelt_activity', {}),
       setStored('spelt_streak', { current: 0, lastDate: '', max: 0 }),
       setStored('spelt_sessions', []),

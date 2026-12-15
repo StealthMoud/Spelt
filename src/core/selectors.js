@@ -1,15 +1,17 @@
-export function isDueInMode(word, mode, now = Date.now()) {
-  if (!word || word.mastered) return false;
-  const isSpellingDue = (word.nextDate || 0) <= now;
-  const isRecallDue = (word.meaningNextDate || 0) <= now;
-  const pType = word.practiceType || 'both';
+// An inactive track has no scheduled review. Missing dates on active tracks
+// are immediately due, including legacy cards without a practice type.
+export function reviewDateFor(word, mode = 'both') {
+  if (!word || word.mastered) return Infinity;
+  const type = word.practiceType || 'both';
+  const spelling = type === 'recall' ? Infinity : Number(word.nextDate) || 0;
+  const recall = type === 'spelling' ? Infinity : Number(word.meaningNextDate) || 0;
+  if (mode === 'spelling') return spelling;
+  if (mode === 'recall') return recall;
+  return Math.min(spelling, recall);
+}
 
-  if (mode === 'spelling') {
-    return isSpellingDue && (pType === 'spelling' || pType === 'both');
-  } else if (mode === 'recall') {
-    return isRecallDue && (pType === 'recall' || pType === 'both');
-  }
-  return isSpellingDue || isRecallDue;
+export function isDueInMode(word, mode, now = Date.now()) {
+  return reviewDateFor(word, mode) <= now;
 }
 
 export function selectDueCards(words, mode, { excludeIds = new Set() } = {}) {

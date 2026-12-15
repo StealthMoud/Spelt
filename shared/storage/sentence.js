@@ -35,16 +35,20 @@ export function getFallbackExample(word, partOfSpeech = '') {
 
 export function censorWordInExample(word, example) {
   if (!example) return '';
-  const escapedWord = word.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
-  let pattern = escapedWord;
-  if (word.endsWith('e') && word.length > 2) {
-    pattern = escapedWord.slice(0, -1) + '(?:e)?';
+  const target = word.trim();
+  if (!target) return example;
+
+  // Match whole words. A shared prefix alone (alpha / alphabet) is useful context.
+  const base = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const forms = [base + '(?:s|es|ed|ing|er|est|ly)?'];
+  if (target.length >= 3 && /e$/i.test(target)) {
+    forms.push(base.slice(0, -1) + '(?:ed|ing|er|est)');
   }
-  let regex;
-  if (word.length >= 4) {
-    regex = new RegExp('\\b' + pattern + '[a-z]*\\b', 'gi');
-  } else {
-    regex = new RegExp('\\b' + pattern + '(?:s|es|ed|ing|d|r|er|est|ly|y|ies|ied|ier|iest)?\\b', 'gi');
+  if (/[^aeiou]y$/i.test(target)) forms.push(base.slice(0, -1) + '(?:ies|ied|ier|iest|ily)');
+  if (/[bcdfghjklmnpqrstvwxyz][aeiou][bdgklmnprst]$/i.test(target)) {
+    forms.push(base + base.at(-1) + '(?:ed|ing|er|est)');
   }
-  return example.replace(regex, '__________');
+  const boundary = '[\\p{L}\\p{M}\\p{N}]';
+  const pattern = new RegExp('(?<!' + boundary + ')(?:' + forms.join('|') + ')(?!' + boundary + ')', 'giu');
+  return example.replace(pattern, '__________');
 }

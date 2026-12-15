@@ -1,31 +1,44 @@
 <section id="today-tab" class="tab-pane active" role="tabpanel" aria-labelledby="today-tab-button">
-  <div class="page-intro">
-    <div><span class="eyebrow">YOUR DAILY WORD PRACTICE</span><h1 id="today-greeting">Make room for a new word.</h1><p>A little curiosity. A little repetition. A vocabulary that stays.</p></div>
-    <span id="today-date" class="date-label"></span>
-  </div>
   <div class="today-feature">
-    <article class="study-hero">
-      <div class="study-hero-copy"><span class="eyebrow">SMALL STEPS, WELL REMEMBERED</span><h2>A little practice.<br><em>A lasting word.</em></h2><p id="today-plan">Start with five useful words. Make them yours, one review at a time.</p><button type="button" id="today-start" class="study-button primary">Find your first words <span aria-hidden="true">→</span></button><span id="today-plan-detail" class="hero-detail">No setup. Start at your own pace.</span></div>
-      <img class="study-hero-art" src="../icons/word-garden.svg" alt="" width="290" height="260">
+    <article class="study-start">
+      <div class="study-hero">
+        <h1><span id="today-greeting">Your first</span> <em id="today-plan">five words</em></h1>
+        <p id="today-plan-detail"></p>
+      </div>
+      <div class="today-actions">
+        <button type="button" id="today-start" class="study-button primary" disabled>Choose words</button>
+        <button type="button" id="today-secondary" class="study-button" hidden></button>
+      </div>
     </article>
-    <aside class="daily-rhythm">
-      <div class="section-heading"><span class="eyebrow">YOUR DAILY RHYTHM</span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 17h18M5 13a7 7 0 0 1 14 0M12 2v2M3 5l2 2M21 5l-2 2M2 21h20"/></svg></div>
-      <div class="daily-count"><strong id="today-reviewed">0</strong><span>of <b id="today-goal">10</b> reviews<br>today</span></div>
-      <progress id="today-progress" max="100" value="0" aria-label="Daily review goal">0%</progress>
-      <p id="today-encouragement">A small habit starts with one word.</p>
-      <div id="today-week" class="week-rhythm" aria-label="Reviews in the last seven days"></div>
-      <button type="button" class="quiet-link" data-go-tab="settings-tab">Set your own pace <span aria-hidden="true">↗</span></button>
+    <aside class="goal-panel" aria-label="Daily progress">
+      <div class="goal-heading">
+        <h2>Daily goal</h2>
+        <span class="goal-count"><strong id="today-reviewed">0</strong> of <span id="today-goal">10</span> reviews</span>
+      </div>
+      <div class="goal-body">
+        <div id="today-progress" role="progressbar" aria-label="Daily review goal" aria-valuenow="0" aria-valuemin="0" aria-valuemax="10"></div>
+        <div class="day-streak">
+          <svg width="20" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1 6-7 7-5 13-2-1-2-3-2-4C-1 20 9 23 11 23c-3-4 2-6 2-10 4 5 5 7 2 10 5-1 9-7 4-15 0 3-1 4-2 5 1-6-2-10-5-12Z"/></svg>
+          <span id="today-streak"></span>
+        </div>
+      </div>
+      <div class="goal-links">
+        <button type="button" class="quiet-link" data-go-tab="stats-tab">View progress <span aria-hidden="true">↗</span></button>
+        <button type="button" class="quiet-link" id="edit-daily-goal">Edit goal</button>
+      </div>
+      <div class="week-summary">
+        <div id="today-week" role="list" class="week-rhythm" aria-label="Reviews in the last seven days"></div>
+        <p id="today-encouragement"></p>
+      </div>
     </aside>
   </div>
   <div class="learning-overview" aria-label="Your learning overview">
-    <div><strong id="today-word-count">0</strong><span>words collected</span></div>
-    <div><strong id="today-due-count">0</strong><span>ready to review</span></div>
-    <div><strong id="today-mastered-count">0</strong><span>words mastered</span></div>
-    <div><strong id="today-streak">0</strong><span>day streak</span></div>
+    <div><strong id="today-word-count">0</strong><span>In vault</span></div>
+    <div><strong id="today-due-count">0</strong><span>Due now</span></div>
+    <div><strong id="today-mastered-count">0</strong><span>Mastered</span></div>
+    <div><strong id="today-correct">0</strong><span>Correct today</span></div>
   </div>
-  <div class="section-heading collections-heading" id="collections-heading"><div><span class="eyebrow">A GOOD PLACE TO BEGIN</span><h2>A few words worth keeping.</h2></div><span class="small-note">5 words in each collection</span></div>
-  <div id="starter-collections" class="starter-collections"></div>
+  <div class="section-heading collections-heading" id="collections-heading"><h2>Starter collections</h2><span class="small-note">5 words each</span></div>
   <p id="collection-status" class="inline-status hidden" role="status" aria-live="polite"></p>
-  <aside class="study-note"><span class="note-symbol" aria-hidden="true">a<span>+</span></span><div><strong>Let your mistakes teach you.</strong><p>Try to remember before you reveal. If a word slips away, choose Again. Spelt will bring it back for another try.</p></div><button type="button" class="quiet-link" data-go-tab="sandbox-tab">Explore a word <span aria-hidden="true">→</span></button></aside>
-  <div class="study-footer"><span>Your words and progress stay on this device.</span><span>Notice → recall → repeat</span></div>
+  <div id="starter-collections" class="starter-collections"></div>
 </section>

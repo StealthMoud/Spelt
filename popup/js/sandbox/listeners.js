@@ -23,7 +23,7 @@ export function registerSandboxListeners(reloadVaultList, loadPracticeDeck) {
   });
 
   document.getElementById('word-input')?.addEventListener('keydown', async (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing) {
       const inputVal = e.target.value.trim();
       if (inputVal) { e.preventDefault(); await handleVerify(reloadVaultList); }
     }
@@ -45,6 +45,8 @@ export function registerSandboxListeners(reloadVaultList, loadPracticeDeck) {
   feedbackMsg.addEventListener('click', (e) => handleFeedbackClick(e, reloadVaultList, loadPracticeDeck));
 
   window.addEventListener('keydown', async (e) => {
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (['Enter', ' '].includes(e.key) && document.activeElement?.closest('button, a, summary, select')) return;
     const sandboxTab = document.getElementById('sandbox-tab');
     const isSandboxActive = sandboxTab && (sandboxTab.classList.contains('active') || window.getComputedStyle(sandboxTab).display !== 'none');
     if (!isSandboxActive) return;

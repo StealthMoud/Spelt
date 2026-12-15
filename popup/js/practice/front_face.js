@@ -1,11 +1,14 @@
-import { censorWordInExample, getFallbackExample, fetchCambridgePronunciation, atomicUpdate } from '../../../shared/storage.js';
+import { censorWordInExample, isFallbackExample, fetchCambridgePronunciation, atomicUpdate } from '../../../shared/storage.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { getPracticeMode } from './state.js';
 import { renderAudioButtons, formatLevelDisplay } from './helpers.js';
 
 export function populateFrontFace(card, signal) {
   const mode = getPracticeMode();
+  // Only actual examples give useful clues to the meaning.
+  const rawExample = isFallbackExample(card.word, card.example) ? '' : card.example;
 
+  document.getElementById('front-spelling-audio').hidden = mode === 'recall';
   const frontSpellingContent = document.getElementById('front-spelling-content');
   const frontRecallContent = document.getElementById('front-recall-content');
 
@@ -32,7 +35,6 @@ export function populateFrontFace(card, signal) {
       levelContainer.classList.toggle('hidden', !displayLevel);
     }
 
-    const rawExample = card.example || getFallbackExample(card.word, card.partOfSpeech);
     const exampleContainer = document.getElementById('recall-front-example-container');
     if (rawExample) {
       document.getElementById('recall-front-example').textContent = rawExample;
@@ -53,7 +55,10 @@ export function populateFrontFace(card, signal) {
     if (frontSpellingWrapper) frontSpellingWrapper.classList.remove('hidden');
     if (frontRecallWrapper) frontRecallWrapper.classList.add('hidden');
 
-    document.getElementById('practice-definition').textContent = card.definition || 'No definition added.';
+    document.getElementById('practice-definition').textContent = card.definition
+      ? censorWordInExample(card.word, card.definition) : 'Listen, then type what you hear.';
+    document.getElementById('practice-play-definition-btn').hidden = !card.definition;
+    document.getElementById('first-letter-hint').hidden = Array.from(card.word.trim()).length < 3;
     document.getElementById('practice-transcription').textContent = card.transcription || '';
     document.getElementById('practice-part-of-speech').textContent = card.partOfSpeech || 'unknown';
 
@@ -63,7 +68,11 @@ export function populateFrontFace(card, signal) {
       if (card.translation) {
         transEl.innerHTML = `<span class="translation-blur-text">${escapeHtml(card.translation)}</span><span class="translation-reveal-hint">Reveal</span>`;
         transEl.className = 'translation-clue-box';
-        transEl.addEventListener('click', () => transEl.classList.add('revealed'), { signal });
+        transEl.setAttribute('aria-label', 'Reveal translation');
+        transEl.addEventListener('click', () => {
+          transEl.classList.add('revealed');
+          transEl.setAttribute('aria-label', card.translation);
+        }, { signal });
       } else {
         transEl.textContent = '--'; transEl.className = '';
       }
@@ -81,11 +90,13 @@ export function populateFrontFace(card, signal) {
     const exampleContainer = document.getElementById('practice-example-container');
     const exampleTransEl = document.getElementById('practice-example-translation');
     const translateBtn = document.getElementById('practice-translate-btn');
-    const rawExample = card.example || getFallbackExample(card.word, card.partOfSpeech);
     if (rawExample) {
       document.getElementById('practice-example').textContent = censorWordInExample(card.word, rawExample);
       exampleContainer.classList.remove('hidden');
-    } else exampleContainer.classList.add('hidden');
+    } else {
+      document.getElementById('practice-example').textContent = '';
+      exampleContainer.classList.add('hidden');
+    }
     const isTransActive = translateBtn && translateBtn.classList.contains('active');
     if (isTransActive && card.exampleTranslation) {
       if (exampleTransEl) {

@@ -1,30 +1,94 @@
 import { getWords } from '../../../shared/storage.js';
-import { selectDueCards, isDueInMode } from '../../../src/core/selectors.js';
-import { getDueCards, setDueCards, getOnDeckUpdated, setCardShownAt, hasReviewedWord, refreshReviewedWordDay, getPracticeMode, getIsSubmitting } from './state.js';
+import { selectDueCards, reviewDateFor } from '../../../src/core/selectors.js';
+import { getDueCards, setDueCards, getOnDeckUpdated, resetReviewTimer, getPracticeMode, getIsSubmitting } from './state.js';
 import { prioritizeDueCards } from '../../../src/core/learning.js';
 import { populateBackFace } from './actions.js';
 import { populateFrontFace } from './front_face.js';
 import { setupAIHintButton, setupBackAIHintButton, setupAIWritingPractice, setupAISpellingFeedback, triggerSessionSummary, resetCardScope } from './ai_panels.js';
+import { resetSpellingRescue, isSpellingRescuePending, focusSpellingRescue } from './spelling_rescue.js';
 
 let initialTotalDue = 0;
 
+let deckVersion = 0;
+let deckMode;
+
 export async function loadPracticeDeck() {
-  refreshReviewedWordDay();
-  const words = await getWords();
-  const mode = getPracticeMode();
-  const reviewedSet = new Set(words.filter(w => hasReviewedWord(w.id, mode)).map(w => w.id));
-  const due = prioritizeDueCards(selectDueCards(words, mode, { excludeIds: reviewedSet }), mode);
-  setDueCards(due);
-  initialTotalDue = due.length;
-  getOnDeckUpdated()?.(); showPracticeCard();
+  return syncPracticeDeck({ reset: true });
 }
 
-export function showPracticeCard() {
+export async function removePracticeCard(wordId) {
+  deckVersion++;
+  const cards = getDueCards();
+  const remaining = cards.filter(card => card.id !== wordId);
+  // A deletion shrinks the session; it must not earn review credit.
+  initialTotalDue = Math.max(0, initialTotalDue - (cards.length - remaining.length));
+  setDueCards(remaining);
+  showPracticeCard();
+  await getOnDeckUpdated()?.();
+}
+
+function renderProgress(remaining) {
+  const reviewed = Math.max(0, initialTotalDue - remaining);
+  const pct = initialTotalDue ? Math.round(reviewed / initialTotalDue * 100) : 0;
+  const fill = document.getElementById('practice-progress-fill');
+  fill.style.width = `${pct}%`;
+  fill.parentElement.setAttribute('aria-valuenow', String(pct));
+  document.getElementById('practice-progress-text').textContent = initialTotalDue
+    ? `${reviewed} of ${initialTotalDue} words reviewed` : 'No reviews due';
+  document.getElementById('practice-remaining').textContent = remaining ? `${remaining} left` : '';
+}
+
+function renderEmptyState(words, mode) {
+  const title = document.getElementById('empty-state-title');
+  const message = document.getElementById('empty-state-message');
+  const switchButton = document.getElementById('practice-switch-mode');
+  const otherMode = mode === 'recall' ? 'spelling' : 'recall';
+  const otherCount = selectDueCards(words, otherMode).length;
+  switchButton.hidden = !otherCount;
+  switchButton.dataset.mode = otherMode;
+  switchButton.textContent = `Practice ${otherMode} (${otherCount}) →`;
+  if (!words.length) {
+    title.textContent = 'Add your first word';
+    message.textContent = 'Choose a collection on Today or save a word in Discover.';
+  } else if (otherCount) {
+    title.textContent = `${mode === 'recall' ? 'Recall' : 'Spelling'} is up to date`;
+    message.textContent = `${otherCount} ${otherCount === 1 ? 'word is' : 'words are'} ready for ${otherMode} practice.`;
+  } else {
+    title.textContent = 'All caught up';
+    const next = words.reduce((date, word) => Math.min(date, reviewDateFor(word)), Infinity);
+    message.textContent = Number.isFinite(next)
+      ? `Your next review is ${new Date(next).toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`
+      : 'You can add a new word or choose Re-study in the Vault.';
+  }
+}
+
+export function focusPracticeCard() {
+  if (!document.getElementById('practice-tab').classList.contains('active') || document.querySelector('dialog[open]')) return;
+  const deck = document.getElementById('popup-deck-card');
+  if (deck.dataset.mode !== getPracticeMode() || getIsSubmitting()) return;
+  if (isSpellingRescuePending()) return focusSpellingRescue();
+  let target = getPracticeMode() === 'recall' ? 'reveal-recall-btn' : 'spelling-input';
+  if (!getDueCards().length) target = 'empty-state-title';
+  else if (deck.classList.contains('flipped')) target = 'back-word-display';
+  document.querySelector('.popup-main').scrollTop = 0;
+  document.getElementById(target).focus();
+}
+
+export function showPracticeCard(words) {
+  const version = ++deckVersion;
+  resetSpellingRescue();
   const cardEl = document.getElementById('popup-deck-card');
   const emptyEl = document.getElementById('popup-deck-empty-state');
   const spellInput = document.getElementById('spelling-input');
   const dueCards = getDueCards();
   const mode = getPracticeMode();
+
+  cardEl.dataset.mode = mode;
+  document.getElementById('recall-front-example-container').open = false;
+  document.getElementById('first-letter-hint').textContent = 'First letter';
+  for (const id of ['practice-translate-btn', 'back-translate-btn']) {
+    document.getElementById(id).classList.remove('active');
+  }
 
   // Update mode description
   const descEl = document.getElementById('practice-mode-description');
@@ -34,42 +98,17 @@ export function showPracticeCard() {
       : 'Read the clues, listen if you like, then try the spelling.';
   }
 
-  // Update session progress bar
-  const fillEl = document.getElementById('practice-progress-fill');
-  const progressEl = fillEl?.parentElement;
-  if (fillEl) {
-    const reviewed = initialTotalDue > 0 ? Math.max(0, initialTotalDue - dueCards.length) : 0;
-    const pct = initialTotalDue > 0 ? Math.min(100, Math.round((reviewed / initialTotalDue) * 100)) : 100;
-    fillEl.style.width = `${pct}%`;
-    progressEl?.setAttribute('aria-valuenow', String(pct));
-    document.getElementById('practice-progress-text').textContent = initialTotalDue ? `${reviewed} of ${initialTotalDue} words reviewed` : 'Ready when you are';
-  }
-
-  if (dueCards.length === 0) {
-    cardEl.classList.add('hidden'); emptyEl.classList.remove('hidden');
-    
-    // 3-state empty state differentiation
-    getWords().then(words => {
-      if (getDueCards().length || mode !== getPracticeMode()) return;
-      const titleEl = document.getElementById('empty-state-title');
-      const msgEl = document.getElementById('empty-state-message');
-      if (!titleEl || !msgEl) return;
-      if (words.length === 0) {
-        titleEl.textContent = 'Your first word is a small beginning.';
-        msgEl.textContent = 'Choose a five-word collection on Today, or save a word in Discover.';
-      } else {
-        const hasModeWords = words.some(w => (w.practiceType || 'both') === mode || (w.practiceType || 'both') === 'both');
-        if (!hasModeWords) {
-          titleEl.textContent = `No ${mode === 'recall' ? 'meaning' : 'spelling'} cards yet.`;
-          msgEl.textContent = 'Try the other mode, or edit a word in your vault to practice both.';
-        } else {
-          titleEl.textContent = 'Room for a little breathing space.';
-          const nextDates = words.filter(w => !w.mastered && ((w.practiceType || 'both') === mode || (w.practiceType || 'both') === 'both')).map(w => mode === 'recall' ? w.meaningNextDate : w.nextDate).filter(date => date > Date.now());
-          msgEl.textContent = nextDates.length ? `You’re up to date. Next review: ${new Date(Math.min(...nextDates)).toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : 'You’re up to date in this mode. Come back when your next words are due.';
-        }
-      }
-    });
-
+  renderProgress(dueCards.length);
+  document.getElementById('practice-save-error').classList.add('hidden');
+  document.getElementById('practice-bottom-sheet').classList.add('hidden');
+  const signal = resetCardScope();
+  if (!dueCards.length) {
+    cardEl.classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+    if (words) renderEmptyState(words, mode);
+    else getWords().then(fresh => {
+      if (version === deckVersion) renderEmptyState(fresh, mode);
+    }).catch(console.error);
     triggerSessionSummary();
     return;
   }
@@ -78,16 +117,7 @@ export function showPracticeCard() {
   cardEl.classList.remove('flipped'); spellInput.value = '';
   cardEl.querySelector('.card-front').inert = false;
   cardEl.querySelector('.card-back').inert = true;
-  document.getElementById('practice-save-error')?.classList.add('hidden');
-  setCardShownAt(Date.now());
-
-  // Abort previous card's scoped listeners and create fresh scope
-  const signal = resetCardScope();
-
-  // Reset bottom sheet
-  const bottomSheet = document.getElementById('practice-bottom-sheet');
-  if (bottomSheet) bottomSheet.classList.add('hidden');
-
+  resetReviewTimer();
   const card = dueCards[0];
 
   // Show AI components if configured
@@ -99,45 +129,49 @@ export function showPracticeCard() {
   populateFrontFace(card, signal);
 }
 
-export async function syncPracticeDeck() {
+export async function syncPracticeDeck({ reset = false } = {}) {
   if (getIsSubmitting()) return;
-  refreshReviewedWordDay();
-  const fresh = await getWords(), now = Date.now(), currentDue = getDueCards();
-  if (getIsSubmitting()) return;
-  const activeCard = currentDue[0], oldActiveId = activeCard?.id;
+  const version = ++deckVersion;
   const mode = getPracticeMode();
-  let due = [];
-  if (activeCard) {
-    const freshActive = fresh.find(w => w.id === activeCard.id);
-    if (freshActive) due.push(freshActive);
-  }
-  const activeId = activeCard ? activeCard.id : null;
-  const restDue = currentDue.slice(1).map(c => fresh.find(w => w.id === c.id) || c).filter(c => {
-    const f = fresh.find(w => w.id === c.id);
-    if (!f) return false;
-    return isDueInMode(f, mode, now) && f.id !== activeId;
-  });
-  due.push(...restDue);
-  const ids = new Set(due.map(c => c.id));
-  due.push(...fresh.filter(w => {
-    return isDueInMode(w, mode, now) && !ids.has(w.id) && !hasReviewedWord(w.id, mode);
-  }));
-  setDueCards(due); getOnDeckUpdated()?.();
-  const newActiveId = getDueCards()[0]?.id;
-  if (oldActiveId !== newActiveId) {
-    showPracticeCard();
-  } else if (newActiveId) {
-    const signal = resetCardScope();
-    const freshCard = fresh.find(w => w.id === newActiveId);
-    if (freshCard) {
-      // resetCardScope aborted the AI panel listeners, so re-mount them here
-      // too — otherwise the hint/writing buttons go dead after any sync.
-      setupAIHintButton(freshCard, signal);
-      setupBackAIHintButton(freshCard, signal);
-      setupAIWritingPractice(freshCard, signal);
-      setupAISpellingFeedback(signal);
-      populateFrontFace(freshCard, signal);
-      populateBackFace(freshCard);
+  const words = await getWords();
+  if (version !== deckVersion || mode !== getPracticeMode() || getIsSubmitting()) return;
+
+  // Persisted dates determine eligibility, including same-day re-study and Again.
+  // Keep the order of surviving cards so a retry stays at the back of the queue.
+  const restart = reset || mode !== deckMode;
+  const previous = restart ? [] : getDueCards();
+  const pending = new Map(selectDueCards(words, mode).map(card => [card.id, card]));
+  const due = [];
+  for (const card of previous) {
+    if (pending.has(card.id)) {
+      due.push(pending.get(card.id));
+      pending.delete(card.id);
     }
   }
+  due.push(...prioritizeDueCards([...pending.values()], mode));
+  const completed = restart ? 0 : Math.max(0, initialTotalDue - previous.length);
+  initialTotalDue = completed + due.length;
+  deckMode = mode;
+  setDueCards(due);
+  getOnDeckUpdated()?.();
+
+  const active = due[0];
+  if (restart || previous[0]?.id !== active?.id || previous[0]?.word !== active?.word) {
+    showPracticeCard(words);
+    return;
+  }
+  renderProgress(due.length);
+  if (!active) {
+    renderEmptyState(words, mode);
+    return;
+  }
+
+  // Refresh edited clues without discarding a draft or an in-progress rescue.
+  const signal = resetCardScope();
+  setupAIHintButton(active, signal);
+  setupBackAIHintButton(active, signal);
+  setupAIWritingPractice(active, signal);
+  setupAISpellingFeedback(signal);
+  populateFrontFace(active, signal);
+  if (document.getElementById('popup-deck-card').classList.contains('flipped')) populateBackFace(active);
 }

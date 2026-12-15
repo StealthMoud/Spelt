@@ -53,9 +53,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     const typedWrongWord = message.typedWrongWord === null ? null : typeof message.typedWrongWord === 'string'
       ? message.typedWrongWord.slice(0, 160)
       : '';
-    reviewWord(wordId, score, typedWrongWord, responseTimeMs, mode)
+    reviewWord(wordId, score, typedWrongWord, responseTimeMs, mode, {
+      mastered: message.mastered === true, expectedWord: message.expectedWord
+    })
       .then(updatedCard => sendResponse({ success: true, card: updatedCard }))
-      .catch(err => sendResponse({ success: false, error: err.message || (typeof err === 'string' ? err : 'Background script error') }));
+      .catch(err => sendResponse({ success: false, code: err.code, error: err.message || (typeof err === 'string' ? err : 'Background script error') }));
     return true; // Keep message channel open for async response
   }
   return false;

@@ -1,0 +1,82 @@
+#ielts-tab { max-width: 800px; }
+#ielts-tab [hidden] { display: none !important; }
+#ielts-notebook { display: flex; flex-direction: column; gap: 18px; }
+#ielts-tab h2 { margin: 0; font-size: 1.125rem; letter-spacing: -.35px; }
+.ielts-editor, .ielts-review { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-card); }
+.ielts-editor>summary { font-weight: 650; font-size: .9375rem; cursor: pointer; }
+.ielts-form { display: flex; flex-direction: column; gap: 14px; }
+.ielts-editor .ielts-form { margin-top: 20px; }
+.ielts-drafts { display: flex; flex-direction: column; gap: 20px; }
+.ielts-draft { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ielts-draft+ .ielts-draft { border-top: 1px solid var(--border); padding-top: 20px; }
+.ielts-draft legend { font-size: .8125rem; font-weight: 650; padding: 0 0 12px; color: var(--primary); }
+.ielts-draft:only-child legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.ielts-remove-row, #ielts-add-row { align-self: flex-start; }
+#ielts-pagination { justify-content: space-between; }
+#ielts-tab label { display: flex; flex-direction: column; gap: 7px; font-size: .8125rem; font-weight: 550; min-width: 0; }
+#ielts-tab input, #ielts-tab select, #ielts-tab textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-dark); color: var(--text-main); font-size: .875rem; line-height: 1.5; }
+#ielts-tab input::placeholder, #ielts-tab textarea::placeholder { color: var(--text-muted); opacity: 1; }
+#ielts-tab textarea { resize: vertical; min-height: 72px; }
+.ielts-answer-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: end; }
+.ielts-field-arrow { align-self: end; padding-bottom: 13px; color: var(--primary); }
+.ielts-extra-fields { font-size: .8125rem; }
+.ielts-extra-fields summary { color: var(--primary); cursor: pointer; line-height: 1.6; }
+.ielts-extra-fields label { margin-top: 14px; }
+.ielts-help { margin: 0; font-size: .75rem; color: var(--text-muted); line-height: 1.7; }
+.ielts-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.ielts-library-heading { margin-top: 8px; }
+.ielts-library-heading p { margin: 7px 0 0; }
+.ielts-filters { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+.ielts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ielts-item { padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); min-width: 0; }
+.ielts-item-heading, .ielts-item-footer, .ielts-review-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+.ielts-category { color: var(--primary); font-size: .75rem; font-weight: 650; }
+.ielts-difference { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 18px 0; }
+.ielts-difference>div { min-width: 0; }
+.ielts-difference small { display: block; color: var(--text-muted); font-size: .6875rem; font-family: 'DM Sans', sans-serif; margin-bottom: 6px; }
+.ielts-difference .ielts-word { font: 500 1rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ielts-difference del { color: var(--danger); text-decoration-thickness: 1px; }
+.ielts-difference ins { color: var(--success); background: var(--surface-soft); text-decoration: underline; text-underline-offset: 4px; font-weight: 750; }
+.ielts-difference-arrow { color: var(--text-muted); margin-top: 20px; }
+.ielts-context, .ielts-reminder { font-size: .8125rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; }
+.ielts-context { color: var(--text-muted); border-left: 2px solid var(--border-hover); padding-left: 12px; }
+.ielts-reminder { color: var(--text-main); }
+.ielts-item-footer { padding-top: 12px; border-top: 1px solid var(--border); }
+.ielts-item-footer .ielts-actions { gap: 18px; }
+.ielts-item-footer button, #ielts-tab .quiet-link { font-size: .75rem; min-height: 30px; }
+.ielts-empty { font-size: .875rem; line-height: 1.8; margin: 4px 0; padding: 18px; background: var(--surface-soft); border-radius: var(--radius-md); }
+.ielts-empty strong { font-weight: 550; }
+.ielts-review { display: flex; flex-direction: column; gap: 16px; }
+.ielts-review-word { margin: -8px 0 0; font: 500 1.5rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.ielts-review .ielts-context { margin: 0; }
+.ielts-review #ielts-answer-form { gap: 10px; }
+#ielts-answer { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ielts-feedback { border-top: 1px solid var(--border); padding-top: 18px; }
+.ielts-feedback>strong { font-size: 1rem; }
+.ielts-feedback[data-correct='true']>strong { color: var(--success); }
+.ielts-feedback[data-correct='false']>strong { color: var(--danger); }
+#ielts-next { align-self: flex-start; }
+#ielts-status, #ielts-error { margin: 0; }
+@media (max-width: 450px) {
+  .ielts-editor, .ielts-review, .ielts-item { padding: 16px; }
+  .ielts-editor .ielts-form { margin-top: 14px; }
+  .ielts-answer-fields { gap: 8px; }
+  .ielts-form, .ielts-draft { gap: 11px; }
+  .ielts-actions { gap: 8px; }
+  .ielts-form .study-button { padding: 10px 12px; }
+  #ielts-tab input, #ielts-tab select { padding: 9px 10px; }
+  [data-large-text] .ielts-filters { grid-template-columns: minmax(0, 1fr); }
+  .ielts-difference { gap: 9px; }
+  .ielts-difference .ielts-word { font-size: .875rem; }
+}
+@media (max-width: 380px) {
+  .ielts-answer-fields { grid-template-columns: minmax(0, 1fr); }
+  .ielts-field-arrow { display: none; }
+}
+[data-large-text] .ielts-answer-fields { grid-template-columns: minmax(0, 1fr); }
+[data-large-text] .ielts-field-arrow { display: none; }
+/* Seven sections must also fit the intermediate popout widths. */
+@media (min-width: 641px) and (max-width: 850px) {
+  .popup-tabs { gap: 6px; }
+  .tab-btn { gap: 5px; padding-left: 5px; padding-right: 5px; }
+}

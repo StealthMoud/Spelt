@@ -11,10 +11,22 @@ export function getNextReviewDate(intervalDays, fromTime = Date.now()) {
   return dueDate.getTime();
 }
 
+// Mastery applies to the whole word. Re-study starts both schedules again
+// without losing past attempts, difficulty, notes or the user's chosen modes.
+export function setWordMastery(card, mastered, now = Date.now()) {
+  card.mastered = mastered;
+  if (mastered) card.masteredAt = now;
+  else delete card.masteredAt;
+  card.rep = card.meaningRep = 0;
+  card.interval = card.meaningInterval = mastered ? 30 : 1;
+  card.nextDate = card.meaningNextDate = mastered ? getNextReviewDate(30, now) : now;
+}
+
 export function calcSM2(q, prevRep, prevInt, prevEF, multiplier = 1.0, isCorrect = true, _errorWeight = 1.0) {
-  let rep = typeof prevRep === 'number' && !isNaN(prevRep) ? prevRep : 0;
+  let rep = Number.isFinite(prevRep) && prevRep >= 0 ? prevRep : 0;
+  let ef = Number.isFinite(prevEF) && prevEF > 0 ? prevEF : 2.5;
+  if (!Number.isFinite(prevInt) || prevInt < 0) prevInt = 0;
   let interval;
-  let ef = typeof prevEF === 'number' && !isNaN(prevEF) ? prevEF : 2.5;
 
   if (q < 3) {
     rep = 0;

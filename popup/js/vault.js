@@ -1,4 +1,5 @@
 import { getWords, getStored, isGeminiConfigured, atomicUpdate } from '../../shared/storage.js';
+import { setWordMastery } from '../../src/core/srs.js';
 import { AI_JOB_ACTIVE_STATES, AI_JOB_KINDS } from '../../src/core/ai_jobs.js';
 import {
   cancelAiJob,
@@ -97,24 +98,39 @@ export async function initVault(onVaultUpdated) {
   registerAutofillListeners();
   registerAudioListeners();
 
-  let searchDebounceTimeout = null;
-  const onSearchChange = () => {
+  let searchDebounceTimeout;
+  const renderFiltered = () => {
     clearTimeout(searchDebounceTimeout);
-    searchDebounceTimeout = setTimeout(() => {
-      selectedWordIds.clear();
-      renderList(wordsList, selectedWordIds, openModal, deleteWord);
-    }, 150);
+    renderList(wordsList, selectedWordIds, openModal, deleteWord);
   };
-  document.getElementById('vault-search').addEventListener('input', onSearchChange);
-  document.getElementById('vault-filter-status')?.addEventListener('change', onSearchChange);
-  document.getElementById('vault-sort-field')?.addEventListener('change', onSearchChange);
+  document.getElementById('vault-search').addEventListener('input', () => {
+    // Clear the previous selection immediately. A delayed clear would discard
+    // a new selection made after a sort or another live update.
+    clearTimeout(searchDebounceTimeout);
+    selectedWordIds.clear();
+    updateBulkUIState([], selectedWordIds);
+    searchDebounceTimeout = setTimeout(renderFiltered, 150);
+  });
+  document.getElementById('vault-filter-status').addEventListener('change', () => {
+    selectedWordIds.clear();
+    renderFiltered();
+  });
+  document.getElementById('vault-sort-field').addEventListener('change', renderFiltered);
+  document.getElementById('vault-clear-filters').addEventListener('click', () => {
+    const search = document.getElementById('vault-search');
+    search.value = '';
+    document.getElementById('vault-filter-status').value = 'all';
+    renderFiltered();
+    search.focus();
+  });
 
   document.getElementById('vault-sort-dir-btn')?.addEventListener('click', () => {
     const btn = document.getElementById('vault-sort-dir-btn');
     const next = btn.getAttribute('data-dir') === 'asc' ? 'desc' : 'asc';
     btn.setAttribute('data-dir', next);
     document.getElementById('sort-dir-label').textContent = next.toUpperCase();
-    onSearchChange();
+    btn.setAttribute('aria-label', `Sort direction: ${next === 'asc' ? 'ascending' : 'descending'}. Reverse order`);
+    renderFiltered();
   });
 
   document.getElementById('vault-select-all')?.addEventListener('change', (e) => {
@@ -164,9 +180,7 @@ export async function initVault(onVaultUpdated) {
     showConfirm('Re-study Selected', `Move all ${selectedWordIds.size} selected words back into practice?`, async () => {
       await atomicUpdate(async (freshList) => {
         freshList.forEach(w => {
-          if (selectedWordIds.has(w.id)) {
-            w.mastered = false; w.rep = 0; w.interval = 1; w.nextDate = Date.now();
-          }
+          if (selectedWordIds.has(w.id)) setWordMastery(w, false);
         });
       });
       selectedWordIds.clear();
@@ -202,12 +216,6 @@ export async function initVault(onVaultUpdated) {
 
 export async function reloadVaultList() {
   wordsList = await getWords();
-  const existingIds = new Set(wordsList.map(w => w.id));
-  for (const id of selectedWordIds) {
-    if (!existingIds.has(id)) {
-      selectedWordIds.delete(id);
-    }
-  }
   renderList(wordsList, selectedWordIds, openModal, deleteWord);
 }
 

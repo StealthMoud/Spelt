@@ -1,16 +1,20 @@
+import { setWordMastery } from '../../src/core/srs.js';
+import { isDueInMode } from '../../src/core/selectors.js';
 import { atomicUpdate } from './core.js';
 import { calcSM2, computeErrorWeight } from './srs.js';
 import { logActivity } from './sessions.js';
 
 // Update word SRS parameters based on review score
 // responseTimeMs: optional ms elapsed from card shown to rating submitted
-export async function reviewWord(wordId, q, typedWrongWord = null, responseTimeMs = null, mode = 'spelling') {
+export async function reviewWord(wordId, q, typedWrongWord = null, responseTimeMs = null, mode = 'spelling', { mastered = false, expectedWord } = {}) {
   let updatedCard = null;
   await atomicUpdate(async (list) => {
-    const index = list.findIndex(w => w.id === wordId);
-    if (index === -1) throw new Error('Word not found');
-
-    const card = list[index];
+    const card = list.find(w => w.id === wordId);
+    // A second extension window can change the active card while we wait for the lock.
+    if (!isDueInMode(card, mode === 'meaning' ? 'recall' : mode) ||
+        (expectedWord !== undefined && expectedWord !== card.word)) {
+      throw Object.assign(new Error('This review is no longer current.'), { code: 'STALE_REVIEW' });
+    }
 
     // Ensure backward compatibility for words created before error-weight fields existed
     if (card.totalErrors === undefined) card.totalErrors = (card.misspellings || []).length;
@@ -61,7 +65,7 @@ export async function reviewWord(wordId, q, typedWrongWord = null, responseTimeM
       if (typedWrongWord !== null && typedWrongWord !== undefined) {
         // Incorrect spelling during practice
         if (!card.misspellings) card.misspellings = [];
-        if (typedWrongWord.toLowerCase() !== card.word.toLowerCase()) {
+        if (typedWrongWord && typedWrongWord.toLowerCase() !== card.word.toLowerCase()) {
           card.misspellings.push(typedWrongWord);
         }
         card.totalErrors = (card.totalErrors || 0) + 1;
@@ -77,9 +81,12 @@ export async function reviewWord(wordId, q, typedWrongWord = null, responseTimeM
       }
     }
 
+    if (mastered && q === 5) setWordMastery(card, true);
     updatedCard = { ...card };
   });
 
-  await logActivity();
+  // The rating is already committed. Retrying it for an activity log failure
+  // would record a second attempt.
+  await logActivity().catch(error => console.warn('Review saved, activity log unavailable', error));
   return updatedCard;
 }

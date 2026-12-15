@@ -70,6 +70,7 @@ export async function renderStats() {
     const streak = await getStreak();
     const sandboxActivity = await getSandboxActivity();
     const sessions = await getSessions();
+    if (!statsTab.classList.contains('active')) return;
 
     const timeframe = document.getElementById('stats-timeframe-select')?.value || currentStatsTimeframe;
     const { chartBuckets, barWidth } = buildTimeframeBuckets(timeframe);
@@ -89,7 +90,7 @@ export async function renderStats() {
     renderAccuracyTrend(chartBuckets);
     renderSandboxActivity(summary.globalSandboxChecks, summary.globalSandboxCorrect, summary.globalSandboxToday, chartBuckets);
     renderResponseTime(summary.globalRtSum, summary.globalRtCount, summary.globalRtMin, summary.globalRtMax, chartBuckets);
-    renderStudyTime(summary.globalRtSum, summary.globalRtCount, summary.todayStudyTimeMs, sessions, chartBuckets);
+    renderStudyTime(summary, chartBuckets);
     renderLeeches(words, currentLeechesLimit, currentLeechesCustomVal);
   } catch (err) {
     console.error('Error calculating statistics:', err);

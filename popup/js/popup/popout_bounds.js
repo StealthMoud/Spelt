@@ -1,8 +1,8 @@
 /**
  * Where and how big the standalone ("popout") window should be.
  *
- * The width is fixed — the layout is capped at 580px in responsive.css, so a
- * wider window would only add empty gutters. The height is whatever the current
+ * The initial width is compact; the native window can then be resized freely.
+ * The initial height is whatever the current
  * display can give, because the Stats and Vault views are long and every extra
  * row saves a scroll. That makes the window open at the same generous size on
  * every launch instead of the small default Chrome would otherwise pick.

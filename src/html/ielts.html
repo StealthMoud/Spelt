@@ -1,0 +1,67 @@
+<section id="ielts-tab" class="tab-pane" role="tabpanel" aria-labelledby="ielts-tab-button" hidden>
+  <div class="page-intro listening-scene"><h1>IELTS <span>Listening</span></h1></div>
+  <p id="ielts-status" class="inline-status" role="status" aria-live="polite" hidden></p>
+  <p id="ielts-error" class="inline-status error" role="alert" hidden></p>
+
+  <div id="ielts-notebook">
+    <details id="ielts-editor" class="ielts-editor" open>
+      <summary id="ielts-editor-title">Add a mistake</summary>
+      <form id="ielts-mistake-form" class="ielts-form">
+        <div id="ielts-drafts" class="ielts-drafts"></div>
+        <p class="ielts-help">Copy the answer key exactly, including spaces, endings and hyphens.</p>
+        <div class="ielts-actions"><button type="submit" id="ielts-save" class="study-button primary">Save mistake</button><button type="button" id="ielts-add-row" class="study-button">+ Add another mistake</button><button type="button" id="ielts-cancel-edit" class="quiet-link" hidden>Cancel edit</button></div>
+      </form>
+      <template id="ielts-draft-template">
+        <fieldset class="ielts-draft">
+          <legend>New mistake</legend>
+          <div class="ielts-answer-fields">
+            <label>What I wrote<input data-field="written" name="written" required maxlength="160" placeholder="e.g. student" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <span class="ielts-field-arrow" aria-hidden="true">→</span>
+            <label>Correct answer<input data-field="correct" name="answer" required maxlength="160" placeholder="e.g. students" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <label>Mistake type<select data-field="category" name="category"><option value="auto">Detect from my answers</option></select></label>
+          <details data-field="extra-fields" class="ielts-extra-fields">
+            <summary>Add context or a reminder <span class="small-note">(optional)</span></summary>
+            <label>Question or context<textarea data-field="context" name="context" rows="2" maxlength="1000" placeholder="e.g. The course is open to all _____."></textarea></label>
+            <label>What to remember<textarea data-field="note" name="note" rows="2" maxlength="1000" placeholder="e.g. Listen for the final /s/. “All” is my clue here."></textarea></label>
+          </details>
+          <button type="button" class="quiet-link ielts-remove-row" data-action="remove-row" hidden>Remove this row</button>
+        </fieldset>
+      </template>
+    </details>
+
+    <div class="ielts-library-heading"><div><h2>Your mistakes</h2><p id="ielts-count" class="small-note">No mistakes saved yet</p></div></div>
+    <div class="ielts-filters">
+      <label><span class="sr-label">Find a mistake</span><input id="ielts-search" type="search" placeholder="Search mistakes" autocomplete="off"></label>
+      <label><span class="sr-label">Mistake type</span><select id="ielts-filter"><option value="all">All word mistakes</option></select></label>
+    </div>
+    <div class="ielts-actions ielts-review-actions">
+      <button type="button" id="ielts-review-due" class="study-button primary" disabled>Review due (0)</button>
+      <button type="button" id="ielts-review-all" class="study-button" disabled>Practise all</button>
+    </div>
+    <p id="ielts-empty" class="ielts-empty">Start with one correction above: <strong>student → students</strong>, <strong>part time → part-time</strong>, or any word you want to get right next time.</p>
+    <ul id="ielts-list" class="ielts-list" aria-label="Saved IELTS word mistakes"></ul>
+    <nav id="ielts-pagination" class="ielts-actions" aria-label="Mistake notebook pages" hidden>
+      <button type="button" id="ielts-previous-page" class="study-button">Previous</button>
+      <span id="ielts-page-label" class="small-note" aria-live="polite"></span>
+      <button type="button" id="ielts-next-page" class="study-button">Next</button>
+    </nav>
+  </div>
+
+  <section id="ielts-review" class="ielts-review" aria-labelledby="ielts-review-title" hidden>
+    <div class="ielts-review-heading"><span id="ielts-review-progress" class="small-note"></span><button type="button" id="ielts-end-review" class="quiet-link">End review</button></div>
+    <span id="ielts-review-category" class="ielts-category"></span>
+    <h2 id="ielts-review-title">Write the corrected answer.</h2>
+    <p class="ielts-help">What you wrote</p><p id="ielts-review-written" class="ielts-review-word"></p>
+    <p id="ielts-review-context" class="ielts-context" hidden></p>
+    <button type="button" id="ielts-listen" class="quiet-link">Listen to the correct answer</button>
+    <form id="ielts-answer-form" class="ielts-form">
+      <label for="ielts-answer">Your correction</label>
+      <input id="ielts-answer" required maxlength="160" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="ielts-answer-help">
+      <p id="ielts-answer-help" class="ielts-help">Capital letters do not matter. Check the word ending, spaces, and hyphens.</p>
+      <div id="ielts-check-actions" class="ielts-actions"><button type="submit" id="ielts-check" class="study-button primary">Check answer</button><button type="button" id="ielts-reveal" class="quiet-link">Show answer</button></div>
+    </form>
+    <div id="ielts-feedback" class="ielts-feedback" role="status" aria-live="polite" hidden></div>
+    <button type="button" id="ielts-next" class="study-button primary" hidden>Next mistake →</button>
+  </section>
+</section>

@@ -3,6 +3,7 @@ import { fetchTranslation } from './translation.js';
 import { fetchDynamicDefinition } from './definitions.js';
 import { fetchDynamicExample } from './examples.js';
 import { isFallbackExample, getFallbackExample } from './sentence.js';
+import { setWordMastery } from '../../src/core/srs.js';
 import { addWord } from './word-actions.js';
 
 // Register a misspelling event and force-enqueue card for SRS practice
@@ -42,10 +43,16 @@ export async function registerMisspelling(correctWord, wrongSpelling, details = 
         // Increment lifetime error counter (never resets)
         w.totalErrors = (w.totalErrors || 0) + 1;
         w.correctStreak = 0; // reset streak on error
-        w.mastered = false; // re-enter SRS if previously mastered
-        w.rep = 0;
-        w.interval = 1;
-        w.nextDate = Date.now(); // due immediately for practice
+        if (w.mastered) setWordMastery(w, false);
+        else if (w.practiceType === 'recall') {
+          w.meaningRep = 0;
+          w.meaningInterval = 1;
+          w.meaningNextDate = Date.now();
+        } else {
+          w.rep = 0;
+          w.interval = 1;
+          w.nextDate = Date.now();
+        }
 
         if (tr && !w.translation?.trim()) w.translation = tr;
 
