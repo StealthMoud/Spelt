@@ -1,7 +1,7 @@
 import { getStored, setStored, fetchTranslation, isFallbackExample, atomicUpdate } from '../../../shared/storage.js';
 import { openModal, reloadVaultList } from '../vault.js';
 import { showConfirm } from '../vault/confirm.js';
-import { getDueCards, peekCard, getPracticeMode, setPracticeMode, getIsSubmitting, setIsSubmitting } from './state.js';
+import { peekCard, getPracticeMode, setPracticeMode, getIsSubmitting, setIsSubmitting } from './state.js';
 import { checkSpelling, revealRecall } from './actions.js';
 import { submitRating, submitMasteredRating } from './rate.js';
 import { loadPracticeDeck, removePracticeCard, focusPracticeCard } from './deck.js';
@@ -16,7 +16,6 @@ export async function registerPracticeListeners() {
     if (!card || getPracticeMode() !== 'spelling') return;
     const [initial] = Array.from(card.word.trim());
     event.currentTarget.textContent = `Starts with “${initial}”`;
-    document.getElementById('spelling-input').focus();
   });
   document.getElementById('check-spelling-btn')?.addEventListener('click', checkSpelling);
   document.getElementById('reveal-recall-btn')?.addEventListener('click', revealRecall);
@@ -153,15 +152,14 @@ export async function registerPracticeListeners() {
           });
           await removePracticeCard(card.id);
           await reloadVaultList();
-          const nextControl = document.querySelector('#front-recall-wrapper:not(.hidden) #reveal-recall-btn')
-            || document.getElementById('spelling-input');
-          if (getDueCards().length) nextControl?.focus();
         } catch (error) {
           showConfirm('Could not delete word', error.message || 'Please try again.', null, false);
+          return;
         } finally {
           setIsSubmitting(false);
           document.querySelectorAll('.practice-delete-btn').forEach(button => { button.disabled = false; });
         }
+        focusPracticeCard();
       });
     });
   });

@@ -67,11 +67,11 @@ export function focusPracticeCard() {
   const deck = document.getElementById('popup-deck-card');
   if (deck.dataset.mode !== getPracticeMode() || getIsSubmitting()) return;
   if (isSpellingRescuePending()) return focusSpellingRescue();
-  let target = getPracticeMode() === 'recall' ? 'reveal-recall-btn' : 'spelling-input';
+  let target = getPracticeMode() === 'recall' ? 'reveal-recall-btn' : 'practice-definition';
   if (!getDueCards().length) target = 'empty-state-title';
   else if (deck.classList.contains('flipped')) target = 'back-word-display';
   document.querySelector('.popup-main').scrollTop = 0;
-  document.getElementById(target).focus();
+  document.getElementById(target).focus({ preventScroll: target === 'practice-definition' });
 }
 
 export function showPracticeCard(words) {
@@ -127,6 +127,8 @@ export function showPracticeCard(words) {
   setupAISpellingFeedback(signal);
 
   populateFrontFace(card, signal);
+  // A review in another window can replace the card while the old answer has focus.
+  if (document.activeElement === spellInput) focusPracticeCard();
 }
 
 export async function syncPracticeDeck({ reset = false } = {}) {

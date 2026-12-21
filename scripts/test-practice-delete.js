@@ -113,6 +113,7 @@ try {
     check(`${mode}: remaining histories are unchanged`, (await storedWords()).every(word => word.history.length === 0));
 
     if (mode === 'spelling') {
+      check('deleting a spelling card leaves the next answer unfocused', !await page.locator('#spelling-input:focus').isVisible());
       await page.locator('#spelling-input').fill((await storedWords()).find(word => word.id === secondId).word);
       await page.locator('#check-spelling-btn').click();
     } else {

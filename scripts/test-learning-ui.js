@@ -88,16 +88,19 @@ try {
   await page.locator('#today-start').click();
   await page.locator('#practice-definition').filter({ hasText: 'room' }).waitFor();
   check('hidden answer controls cannot receive keyboard focus', await page.locator('.card-back').evaluate(element => element.inert));
-  check('starting spelling from Today focuses the answer field', await page.evaluate(() => document.activeElement.id === 'spelling-input'));
+  const readingClues = () => page.evaluate(() => document.activeElement.id === 'practice-definition');
+  check('starting spelling from Today leaves the answer unfocused', await readingClues());
   check('spelling controls fit the popup', await fitsPopup('#check-spelling-btn'));
   await page.setViewportSize({ width: 420, height: 498 });
   check('short popup fits the spelling clues and input together', await fitsPopup('#practice-definition') && await fitsPopup('#spelling-input'));
   await page.setViewportSize({ width: 420, height: 600 });
   await page.screenshot({ animations: 'disabled', path: path.join(output, 'spelling-front-420.png') });
   await page.locator('#first-letter-hint').click();
-  check('the optional initial refocuses the spelling input without typing the answer',
-    await page.locator('#first-letter-hint').innerText() === 'Starts with “a”' &&
-    await page.locator('#spelling-input:focus').inputValue() === '');
+  check('showing the first letter leaves focus on the hint',
+    await page.locator('#first-letter-hint:focus').innerText() === 'Starts with “a”' &&
+    await page.locator('#spelling-input').inputValue() === '');
+  await page.keyboard.press('Tab');
+  check('Tab from the hint reaches the answer', await page.locator('#spelling-input:focus').isVisible());
   await page.locator('.card-front .practice-edit-btn').press('Enter');
   await page.locator('#word-form-modal[open]').waitFor();
   await page.locator('#form-word').press('Alt+ArrowLeft');
@@ -105,7 +108,8 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('#spelling-input').fill('accommodate');
   await page.locator('#practice-mode-spelling').click();
-  check('selecting the current mode keeps the draft', await page.locator('#spelling-input').inputValue() === 'accommodate');
+  check('selecting the current mode keeps the draft without focusing it',
+    await readingClues() && await page.locator('#spelling-input').inputValue() === 'accommodate');
   await page.locator('#check-spelling-btn').click();
   await page.locator('#spelling-memory-note').waitFor();
   check('bundled memory cues appear after the answer is revealed', (await page.locator('#spelling-memory-text').innerText()).includes('Two c'));
@@ -113,7 +117,9 @@ try {
   check('the rating row and answer fit together in the popup', await fitsPopup('.srs-good') && await fitsPopup('#back-word-display'));
   await page.locator('.srs-good').press('Space');
   await page.waitForFunction(() => document.getElementById('practice-definition').textContent.includes('purpose'));
-  check('keyboard rating restores typing focus on the next card', await page.evaluate(() => document.activeElement.id === 'spelling-input'));
+  check('keyboard rating moves to the next clue without starting an answer', await readingClues());
+  await page.keyboard.press('Enter');
+  check('Enter from a clue explicitly starts typing', await page.locator('#spelling-input:focus').isVisible());
   check('a new spelling starts without the previous hint', await page.locator('#first-letter-hint').innerText() === 'First letter');
   const correct = (await words()).find(word => word.word === 'accommodate');
   check('real service worker preserves a correct answer and its streak', correct.history.length === 1 && correct.history[0].correct === true && correct.totalErrors === 0 && correct.correctStreak === 1);
@@ -169,7 +175,9 @@ try {
   await go('settings');
   check('daily target and theme survive reopening the extension', await page.locator('#setting-daily-goal').inputValue() === '5' && await page.locator('html').getAttribute('data-theme') === 'dark');
   await go('practice');
-  check('opening Practice directly focuses the spelling input', await page.evaluate(() => document.activeElement.id === 'spelling-input'));
+  check('opening Practice directly leaves the answer unfocused', await readingClues());
+  await page.locator('#spelling-input').click();
+  check('clicking the answer focuses it', await page.locator('#spelling-input:focus').isVisible());
   await page.locator('#practice-mode-recall').click();
   await page.locator('#front-recall-content:not(.hidden)').waitFor();
   await page.waitForFunction(async () => (await chrome.storage.local.get('spelt_practice_mode')).spelt_practice_mode === 'recall');
@@ -316,6 +324,7 @@ try {
   await page.locator('#practice-mode-spelling').click();
   await page.locator('#spelling-input').waitFor();
   check('same-day Re-study also restores spelling', await activeWord() === second.word);
+  check('switching from recall to spelling leaves the answer unfocused', await readingClues());
 
   const other = await context.newPage();
   await other.goto(`${base}?standalone=1#practice`);
