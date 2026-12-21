@@ -83,6 +83,8 @@ export {
   logSession
 } from './storage/sessions.js';
 
+export { askAI, askAIText, askAITextStream, isAiConfigured, aiSettings } from './ai/provider.js';
+
 export {
   askGemini,
   askGeminiText,

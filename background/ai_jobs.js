@@ -1,4 +1,4 @@
-import { getWords, askGemini, atomicUpdate, isGeminiConfigured } from '../shared/storage.js';
+import { getWords, askAI, atomicUpdate, aiSettings } from '../shared/storage.js';
 import { getLanguageName } from '../src/core/languages.js';
 import {
   AI_JOB_ACTIVE_STATES,
@@ -73,13 +73,13 @@ function clearRecovery() {
   chrome.alarms?.clear(RECOVERY_ALARM);
 }
 
-async function enrichWord(wordId, targetLang) {
+async function enrichWord(wordId, targetLang, backgroundFor) {
   const words = await getWords();
   const card = words.find(word => word.id === wordId);
   if (!card) throw new Error('Word no longer exists.');
 
   const prompt = buildEnrichmentPrompt(card.word, card, getLanguageName(targetLang));
-  const aiData = await askGemini(prompt);
+  const aiData = await askAI(prompt, { backgroundFor });
 
   await atomicUpdate(async freshWords => {
     const target = freshWords.find(word => word.id === wordId);
@@ -104,15 +104,15 @@ async function enrichWord(wordId, targetLang) {
 
 export async function startAiJob(request) {
   const [settings, words] = await Promise.all([
-    getLocal(['spelt_allow_background_ai']),
+    aiSettings(),
     getWords()
   ]);
 
-  if (!settings.spelt_allow_background_ai) {
+  if (!settings.background) {
     throw new Error('Enable background AI processing in Settings first.');
   }
-  if (!(await isGeminiConfigured())) {
-    throw new Error('Connect a Gemini API key in Settings first.');
+  if (!settings.configured) {
+    throw new Error('Connect ChatGPT or Gemini in Settings first.');
   }
   const availableIds = new Set(words.map(word => word.id));
   const normalized = validateAiJobRequest(request, availableIds);
@@ -127,6 +127,7 @@ export async function startAiJob(request) {
     id: crypto.randomUUID(),
     ...normalized
   });
+  job.backgroundFor = settings.identity;
   await writeJob(job, { rejectIfActive: true });
   scheduleRecovery();
   runAiJob(job.id).catch(error => failJob(job.id, error));
@@ -180,12 +181,19 @@ async function runAiJob(jobId) {
         return;
       }
 
+      // Legacy queued jobs were created with Gemini consent only.
+      const backgroundFor = job.backgroundFor || 'gemini';
+      const ai = await aiSettings();
+      if (!ai.background || !ai.configured || ai.identity !== backgroundFor) {
+        throw new Error('Background AI settings changed. Restart enrichment in Settings.');
+      }
       const wordId = job.wordIds[job.cursor];
       let word = '';
       let error = null;
       try {
-        word = await enrichWord(wordId, job.targetLang);
+        word = await enrichWord(wordId, job.targetLang, backgroundFor);
       } catch (err) {
+        if (ai.provider === 'chatgpt') throw err;
         error = err instanceof Error ? err.message : String(err);
       }
 

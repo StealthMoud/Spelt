@@ -17,6 +17,7 @@ Key Features:
 - Personal Vault: Add, group, and edit custom words or view vocabulary analytics, including study velocity and CEFR levels.
 - Context Menu Integration: Right-click any highlighted word on the web and save it directly to your Vault.
 - Activity Analytics: Calendar heatmaps, accuracy graphs, and response speed trackers let you view your learning habits in real-time.
+- Optional AI coaching offers spelling hints and writing feedback through ChatGPT or Gemini. ChatGPT requires an eligible account and a separate local helper on macOS or Linux.
 
 How to use it:
 1. Type a word in Sandbox to inspect its CEFR level, meaning, and translation.
@@ -51,6 +52,8 @@ English
 | `notifications` | permissions | Required to show desktop confirmation alerts when a word is successfully saved via the context menu. |
 | `activeTab` | permissions | Grants temporary, user-consented access to the active webpage when the context menu is clicked or the keyboard shortcut is pressed, allowing safe script injection to fetch selection text. |
 | `scripting` | permissions | Allows the background script to run a function in the active tab context to retrieve selected text and inject UI toast confirmation messages. |
+| `nativeMessaging` | permissions | Gives the background worker access to Spelt's separately installed ChatGPT helper at startup. The helper manages local sign-in, credentials and AI requests for users who choose ChatGPT. |
+| `alarms` | permissions | Wakes the background worker to check the progress of a vocabulary update. |
 | `https://generativelanguage.googleapis.com/*` | host_permissions | Allows optional AI dictionary enrichment and coaching queries. |
 | `https://api.datamuse.com/*` | host_permissions | Allows spelling suggestion queries. |
 | `https://ssl.gstatic.com/*` | host_permissions | Allows TTS audio fallback fetching. |
@@ -64,7 +67,9 @@ English
 
 ### Data Collection
 
-**Does the extension collect user data?** No. All data (vocabulary decks, progress, settings) is stored purely locally in the browser's `chrome.storage.local` store. No user data is transmitted to external servers.
+Spelt stores vocabulary, review history, settings, Gemini keys and ChatGPT account labels locally in Chrome. The optional helper stores ChatGPT tokens outside Chrome in an owner-only file. Spelt has no account server or analytics service.
+
+Online dictionary, translation, pronunciation and example lookups send the relevant text to the services listed above. AI features send the words, examples, writing or review statistics needed for the request to the selected provider, OpenAI or Google. ChatGPT sign-in opens OpenAI's authorization page and returns to a temporary local listener. Background AI tasks require separate consent. Users can turn AI off and continue practicing saved words offline.
 
 ### Data Use Certification
 - [x] Data is NOT sold to third parties

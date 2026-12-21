@@ -9,7 +9,7 @@ Spelt is a Chrome extension for learning what words mean and how to spell them. 
 - **IELTS Listening mistakes**: Save what you wrote and the correct answer for plural endings, hyphens, word spacing, spelling, and other word errors. Use **Add another mistake** to prepare several rows, each with its own context or reminder, then save them together. A duplicate or invalid row keeps the entire batch unsaved so you can fix it. Filter your notebook and type corrections in short reviews. Large notebooks show 50 entries per page; reviews still include every matching mistake. Misses repeat; correct answers return after 1, 3, 7, 14, then 30 days. The notebook is local and included in JSON backups.
 - **Word Vault**: Filter, sort, edit, and bulk-manage your vocabulary list.
 - **Study Statistics**: Track review accuracy, card maturity distribution, daily activity, and frequent spelling errors.
-- **AI Assist (Optional)**: Connect an optional Gemini API key to generate spelling mnemonics, sentence feedback, and dictionary data enrichment on demand.
+- **AI assistant** offers spelling hints, explanations, sentence feedback, and vocabulary updates. Choose [ChatGPT](#chatgpt), Gemini with your own API key, or Off. Switching providers keeps your saved Gemini keys.
 
 ## Keyboard Shortcuts
 
@@ -19,7 +19,7 @@ Spelt is a Chrome extension for learning what words mean and how to spell them. 
 
 ## Local Development & Installation
 
-Run `npm run build` before loading the unpacked extension in Chrome (`chrome://extensions`).
+Use Node.js 20.19 or newer. Run `npm ci` and `npm run build` before loading the project folder as an unpacked extension in Chrome (`chrome://extensions`).
 
 ```bash
 # Compile popup HTML
@@ -34,6 +34,16 @@ npm run lint
 # Compile popup HTML and run full check
 npm run check
 ```
+
+## ChatGPT
+
+Spelt uses [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) with a local helper on macOS and Linux. Eligible requests use your ChatGPT plan or credits. You can [manage usage in ChatGPT](https://chatgpt.com/settings/usage). You don't need Codex or an OpenAI API key.
+
+After installing dependencies, run `npm run chatgpt:install` from the project folder. This registers the helper for Chrome and the unpacked extension at this path. If your extension ID differs, use the command under **Set up the local helper** in Spelt. For Chromium, use `npm run chatgpt:install -- --browser chromium`. Rerun the install command after updating the helper or moving Node.js.
+
+Reload Spelt at `chrome://extensions`. In **Settings → AI assistant**, choose **ChatGPT → Continue with ChatGPT** and review the permissions on OpenAI's page. You can close the popup while signing in. Background coaching and vocabulary updates require a separate opt-in for each ChatGPT account. If a request fails, Spelt never sends it to another provider automatically.
+
+The helper receives the sign-in callback on this computer and keeps tokens in an owner-only file under `~/.config/spelt/`. Chrome stores account labels and connection status. AI features send the relevant words, examples, writing, or review statistics to the selected provider. **Off** stops AI requests. To disconnect, choose **Sign out** for each account before removing the helper with `npm run chatgpt:install -- --remove`.
 
 ## License
 
@@ -58,6 +68,9 @@ Rate the card once to save your original answer and schedule the next review. A 
 ```bash
 npx playwright install chromium
 npm run test:ui
+
+# Check ChatGPT sign-in and provider switching with a simulated account and local helper
+npm run test:chatgpt
 
 # Check card deletion and spelling rescue
 npm run test:practice

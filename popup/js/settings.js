@@ -1,3 +1,4 @@
+import { initProviderSettings } from './settings/provider.js';
 import { showConfirm } from './vault.js';
 import { exportDb, importDb, wipeDb } from './settings/actions.js';
 import {
@@ -28,6 +29,7 @@ const MODEL_DISCOVERY_EPOCH = 2;
 
 export function initSettings(onDbRestored) {
   onDbRestoredCallback = onDbRestored;
+  initProviderSettings();
 
   chrome.storage?.local.get('spelt_target_lang', (res) => {
     const lang = res.spelt_target_lang || 'none';
@@ -49,14 +51,20 @@ export function initSettings(onDbRestored) {
     chrome.storage?.local.set({ spelt_selection_lookup: e.target.checked });
   });
 
-  chrome.storage?.local.get('spelt_allow_background_ai', (res) => {
-    const enabled = !!res.spelt_allow_background_ai;
-    const checkboxEl = document.getElementById('setting-allow-background-ai');
-    if (checkboxEl) checkboxEl.checked = enabled;
-  });
-
-  document.getElementById('setting-allow-background-ai')?.addEventListener('change', (e) => {
-    chrome.storage?.local.set({ spelt_allow_background_ai: e.target.checked });
+  chrome.storage?.onChanged.addListener((changes, area) => {
+    if (area === 'local') {
+      if (changes.spelt_target_lang) {
+        const el = document.getElementById('setting-target-lang');
+        if (el) el.value = changes.spelt_target_lang.newValue || 'none';
+      }
+      if (changes.spelt_selection_lookup) {
+        const el = document.getElementById('setting-selection-lookup');
+        if (el) el.checked = changes.spelt_selection_lookup.newValue !== false;
+      }
+      if (changes.spelt_ai_provider?.newValue === 'gemini' || changes.spelt_gemini_keys || changes.spelt_gemini_key) {
+        loadGeminiSettings(false).catch(() => {});
+      }
+    }
   });
 
   loadGeminiSettings().catch(err => console.error('Gemini settings load failed:', err));
@@ -170,11 +178,19 @@ export function initSettings(onDbRestored) {
     }
   });
 
-  async function loadGeminiSettings() {
+  async function loadGeminiSettings(discover = true) {
     const res = await getGeminiStorage();
+    if (res.spelt_ai_provider && res.spelt_ai_provider !== 'gemini') return;
     const keys = normalizeStoredKeys(res);
     const keyModelsMap = res.spelt_gemini_key_models || {};
     let keyModelsChanged = false;
+    // A provider switch or keys arriving from another view should only read
+    // this view's saved settings. Discovery happens once on Gemini startup.
+    if (!discover) {
+      renderKeysList(keys, keyModelsMap, res.spelt_gemini_models_list);
+      await renderModelSelect(res.spelt_gemini_model, keys.length > 0);
+      return;
+    }
 
     if (keys.length > 0 && (!Array.isArray(res.spelt_gemini_keys) || res.spelt_gemini_keys.length === 0)) {
       await setGeminiStorage({ spelt_gemini_keys: keys, spelt_gemini_key: keys[0] || '' });
@@ -354,23 +370,6 @@ export function initSettings(onDbRestored) {
     });
   }
 
-  chrome.storage?.onChanged.addListener((changes, area) => {
-    if (area === 'local') {
-      if (changes.spelt_target_lang) {
-        const el = document.getElementById('setting-target-lang');
-        if (el) el.value = changes.spelt_target_lang.newValue || 'none';
-      }
-      if (changes.spelt_selection_lookup) {
-        const el = document.getElementById('setting-selection-lookup');
-        if (el) el.checked = changes.spelt_selection_lookup.newValue !== false;
-      }
-      if (changes.spelt_allow_background_ai) {
-        const el = document.getElementById('setting-allow-background-ai');
-        if (el) el.checked = !!changes.spelt_allow_background_ai.newValue;
-      }
-    }
-  });
-
   document.getElementById('export-db-btn').addEventListener('click', exportDb);
   
   const fileInput = document.getElementById('import-db-file');
@@ -461,6 +460,7 @@ export function stopAiStatusMonitor() {
 function getGeminiStorage() {
   return new Promise(resolve => {
     chrome.storage?.local.get([
+      'spelt_ai_provider',
       'spelt_gemini_keys',
       'spelt_gemini_key',
       'spelt_gemini_model',
@@ -566,6 +566,7 @@ function createAiBadge(text, tone = 'neutral') {
 }
 
 async function renderAiStatusMonitor() {
+  if (document.getElementById('gemini-options').hidden) return;
   const monitorBlock = document.getElementById('ai-status-monitor-block');
   const container = document.getElementById('ai-status-list-container');
   if (!monitorBlock || !container) return;

@@ -1,4 +1,4 @@
-import { askGeminiText, askGeminiTextStream, isGeminiConfigured, atomicUpdate, getSpellingVariant, areSpellingVariants } from '../../../shared/storage.js';
+import { askAIText, askAITextStream, atomicUpdate, getSpellingVariant, areSpellingVariants } from '../../../shared/storage.js';
 import {
   buildHintPrompt,
   buildMisspellingPrompt,
@@ -7,9 +7,7 @@ import {
   buildWritingCheckPrompt
 } from '../../../shared/ai/prompts.js';
 
-// Interactive buttons: these prompts ask for 1-2 sentences, so keep the reply
-// short. The thinking pass is off by default for every request the extension
-// makes — see buildGenerationConfig.
+// Gemini generation options. ChatGPT uses the same prompts with plan defaults.
 const FAST_OPTS = { maxOutputTokens: 350, temperature: 0.3 };
 // Summaries and grading get a little more room to answer in.
 const MEDIUM_OPTS = { maxOutputTokens: 512, temperature: 0.4 };
@@ -60,13 +58,7 @@ export async function generateHint(card, onChunk) {
 
   const prompt = buildHintPrompt(card, variantNoteFor(card.word));
 
-  let hint;
-  try {
-    hint = await askGeminiTextStream(prompt, FAST_OPTS, onChunk);
-  } catch (_err) {
-    hint = await askGeminiText(prompt, FAST_OPTS);
-    onChunk?.(hint);
-  }
+  const hint = await askAITextStream(prompt, FAST_OPTS, onChunk);
 
   try {
     await atomicUpdate(async (words) => {
@@ -79,11 +71,8 @@ export async function generateHint(card, onChunk) {
   return hint;
 }
 
-/**
- * Targeted feedback after a misspelling, streamed.
- * Falls back to a single non-streaming call if the stream fails.
- */
-export async function generateMisspellingFeedbackStream(card, typedWord, onChunk) {
+/** Targeted feedback after a misspelling, streamed. */
+export async function generateMisspellingFeedbackStream(card, typedWord, onChunk, backgroundFor) {
   const local = variantExplanation(card, typedWord);
   if (local) {
     onChunk?.(local);
@@ -99,13 +88,7 @@ export async function generateMisspellingFeedbackStream(card, typedWord, onChunk
 
   const prompt = buildMisspellingPrompt(card, typedWord, variantNoteFor(card.word));
 
-  let result;
-  try {
-    result = await askGeminiTextStream(prompt, FAST_OPTS, onChunk);
-  } catch (_err) {
-    result = await askGeminiText(prompt, FAST_OPTS);
-    onChunk?.(result);
-  }
+  const result = await askAITextStream(prompt, { ...FAST_OPTS, backgroundFor }, onChunk);
 
   feedbackCache.set(cacheKey, result);
   return result;
@@ -114,13 +97,7 @@ export async function generateMisspellingFeedbackStream(card, typedWord, onChunk
 /** Memory aid for a word's meaning, used in recall mode. */
 export async function generateRecallFeedback(card, onChunk) {
   const prompt = buildRecallPrompt(card, variantNoteFor(card.word));
-  try {
-    return await askGeminiTextStream(prompt, FAST_OPTS, onChunk);
-  } catch (_err) {
-    const text = await askGeminiText(prompt, FAST_OPTS);
-    onChunk?.(text);
-    return text;
-  }
+  return askAITextStream(prompt, FAST_OPTS, onChunk);
 }
 
 export async function generateSessionSummary(sessionData) {
@@ -136,7 +113,7 @@ export async function generateSessionSummary(sessionData) {
     timeStr: totalTimeMs > 0 ? `${Math.round(totalTimeMs / 1000)}s` : 'unknown duration'
   });
 
-  return await askGeminiText(prompt, MEDIUM_OPTS);
+  return await askAIText(prompt, MEDIUM_OPTS);
 }
 
 /**
@@ -146,7 +123,7 @@ export async function generateSessionSummary(sessionData) {
  */
 export async function verifyPracticeWriting(card, userSentence, _mode) {
   const prompt = buildWritingCheckPrompt(card, userSentence, variantNoteFor(card.word));
-  const raw = await askGeminiText(prompt, MEDIUM_OPTS);
+  const raw = await askAIText(prompt, MEDIUM_OPTS);
 
   let parsed;
   try {
@@ -163,5 +140,3 @@ export async function verifyPracticeWriting(card, userSentence, _mode) {
       : 'No feedback returned.'
   };
 }
-
-export { isGeminiConfigured };

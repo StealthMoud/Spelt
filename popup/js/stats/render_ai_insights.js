@@ -1,4 +1,4 @@
-import { isGeminiConfigured, askGemini } from '../../../shared/storage.js';
+import { isAiConfigured, askAI } from '../../../shared/storage.js';
 import { buildStatsInsightsPrompt } from '../../../shared/ai/prompts.js';
 import { buildStatsHash } from '../../../src/core/stats_hash.js';
 
@@ -92,7 +92,7 @@ export async function renderAIInsights(words, streak, summary, cardStates, sessi
     return;
   }
 
-  const isConfigured = await isGeminiConfigured();
+  const isConfigured = await isAiConfigured();
   if (!isConfigured || words.length === 0) {
     panel.classList.add('hidden');
     hideSubtabPanels();
@@ -134,7 +134,7 @@ function showGeneratePlaceholder() {
   if (contentEl) {
     contentEl.innerHTML = `
       <div class="ai-insights-placeholder">
-        <p class="ai-insights-desc">Get personalized coaching tips and subtab analysis powered by Gemini AI.</p>
+        <p class="ai-insights-desc">Get coaching tips based on your recent reviews.</p>
         <button type="button" id="stats-ai-generate-btn" class="submit-btn ai-insights-btn">
           Generate AI Insights
         </button>
@@ -230,7 +230,7 @@ async function triggerInsightsGeneration({ words, streak, summary, cardStates, m
 - Total Study Time: ${studyTimeMin} minutes
     `;
 
-    const dataObj = await askGemini(buildStatsInsightsPrompt(statsSummary));
+    const dataObj = await askAI(buildStatsInsightsPrompt(statsSummary));
 
     // Distribute results to subtab panels
     distributeInsights(dataObj);
@@ -248,12 +248,13 @@ async function triggerInsightsGeneration({ words, streak, summary, cardStates, m
     console.error('[Spelt AI] Failed to load insights:', err);
     contentEl.innerHTML = `
       <div class="ai-insights-placeholder">
-        <span class="ai-insights-error">${err.message}</span>
+        <span class="ai-insights-error"></span>
         <button type="button" id="stats-ai-generate-btn" class="submit-btn ai-insights-btn">
           🔄 Try Again
         </button>
       </div>
     `;
+    contentEl.querySelector('.ai-insights-error').textContent = err.message;
     hideSubtabPanels();
   } finally {
     if (refreshBtn) {

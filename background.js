@@ -1,6 +1,7 @@
 // Background service worker entry point for Spelt extension
 // Delegates logic to modular, decoupled sub-modules
 
+import { registerChatGPT } from './background/chatgpt.js';
 import { setupRules, registerContextMenu } from './background/rules.js';
 import { listenSelectionActions } from './background/selection.js';
 import { reviewWord } from './shared/storage.js';
@@ -17,6 +18,7 @@ registerContextMenu();
 
 // Listen for selection context menu and keyboard shortcuts
 listenSelectionActions();
+registerChatGPT();
 registerAiJobRecovery();
 
 // Listen for message instructions (e.g. background translation refresh)

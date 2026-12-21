@@ -1,4 +1,4 @@
-import { getWords, askGemini, atomicUpdate } from '../shared/storage.js';
+import { getWords, askAI, atomicUpdate } from '../shared/storage.js';
 import { getLanguageName } from '../src/core/languages.js';
 import { buildEnrichmentPrompt } from '../shared/ai/prompts.js';
 
@@ -12,7 +12,8 @@ async function updateWordTranslation(wordId, targetLang) {
 
   const prompt = buildEnrichmentPrompt(wordStr, card, targetLangName);
 
-  const aiData = await askGemini(prompt);
+  // This legacy loop only has Gemini consent. New jobs bind their own provider in ai_jobs.js.
+  const aiData = await askAI(prompt, { backgroundFor: 'gemini' });
 
   await atomicUpdate(async (list) => {
     const w = list.find(x => x.id === wordId);

@@ -1,4 +1,4 @@
-import { getWords, getStored, isGeminiConfigured, atomicUpdate } from '../../shared/storage.js';
+import { getWords, getStored, isAiConfigured, atomicUpdate } from '../../shared/storage.js';
 import { setWordMastery } from '../../src/core/srs.js';
 import { AI_JOB_ACTIVE_STATES, AI_JOB_KINDS } from '../../src/core/ai_jobs.js';
 import {
@@ -192,9 +192,9 @@ export async function initVault(onVaultUpdated) {
   document.getElementById('vault-enrich-selected')?.addEventListener('click', async () => {
     if (selectedWordIds.size === 0) return;
     
-    const isConfigured = await isGeminiConfigured();
+    const isConfigured = await isAiConfigured();
     if (!isConfigured) {
-      showConfirm('API Key Required', 'Please configure your Gemini API Key in the Settings tab.', null, false);
+      showConfirm('Set up AI', 'Choose ChatGPT or Gemini in Settings.', null, false);
       return;
     }
 

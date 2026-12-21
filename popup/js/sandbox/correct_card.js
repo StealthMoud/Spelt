@@ -1,4 +1,4 @@
-import { getWords, translateWord, enrichWord, getFallbackExample, getStored, isGeminiConfigured, askGemini, atomicUpdate, getSpellingVariant } from '../../../shared/storage.js';
+import { getWords, translateWord, enrichWord, getFallbackExample, getStored, isAiConfigured, askAI, atomicUpdate, getSpellingVariant } from '../../../shared/storage.js';
 import { closeBtnHtml, renderAudioButtons, extractExample } from './helpers.js';
 import { showConfirm } from '../vault/confirm.js';
 import { escapeHtml } from '../../../shared/dom.js';
@@ -29,7 +29,7 @@ export async function handleCorrectSpelling(apiData, word, reloadVaultListCallba
     const exampleTranslation = existing ? (existing.exampleTranslation || '') : '';
     const wordLevel = (existing && existing.level) ? existing.level : level;
     
-    const isAiConfigured = await isGeminiConfigured();
+    const aiAvailable = await isAiConfigured();
     let subtext = '';
     
     if (existing) {
@@ -40,7 +40,7 @@ export async function handleCorrectSpelling(apiData, word, reloadVaultListCallba
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg-sm"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"/></svg>
             <span>Edit Target/Details</span>
           </button>
-          ${isAiConfigured ? `
+          ${aiAvailable ? `
             <button type="button" class="submit-btn sandbox-ai-enhance-btn btn-compact-ai btn-ai-purple" 
               data-word="${word.replace(/"/g, '&quot;')}" 
               data-definition="${def.replace(/"/g, '&quot;')}" 
@@ -79,7 +79,7 @@ export async function handleCorrectSpelling(apiData, word, reloadVaultListCallba
               <span>Add</span>
             </button>
           </div>
-          ${isAiConfigured ? `
+          ${aiAvailable ? `
             <button type="button" class="submit-btn sandbox-ai-enhance-btn btn-compact-ai btn-ai-purple" 
               data-word="${word.replace(/"/g, '&quot;')}" 
               data-definition="${def.replace(/"/g, '&quot;')}" 
@@ -214,7 +214,7 @@ export async function handleAiEnhance(btn, reloadVaultListCallback) {
 
     const prompt = buildEnrichmentPrompt(word, { definition: def, transcription: ipa, partOfSpeech: pos, translation, level, example }, targetLangName);
 
-    const aiData = await askGemini(prompt);
+    const aiData = await askAI(prompt);
 
     // Update DOM displays
     const defDisplay = document.getElementById('feedback-def-display');

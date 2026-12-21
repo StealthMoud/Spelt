@@ -10,7 +10,8 @@
     "notifications",
     "alarms",
     "activeTab",
-    "scripting"
+    "scripting",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "https://tatoeba.org/*",

@@ -1,5 +1,5 @@
 /**
- * Every Gemini prompt used by the extension.
+ * Prompts shared by the extension’s AI providers.
  *
  * Prompts are kept terse on purpose: the whole prompt is re-sent on every
  * request, so persona preambles ("You are an expert coach...") cost tokens on

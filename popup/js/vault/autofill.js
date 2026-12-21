@@ -3,7 +3,7 @@ import { buildEnrichmentPrompt } from '../../../shared/ai/prompts.js';
 import { 
   translateWord, 
   getFallbackExample,
-  askGemini,
+  askAI,
   getStored,
   parseCambridgePage,
   parseOxfordPage
@@ -261,7 +261,7 @@ export function registerAutofillListeners() {
 
       const prompt = buildEnrichmentPrompt(word, draft, targetLangName);
 
-      const aiData = await askGemini(prompt, { maxOutputTokens: 1024, temperature: 0.3 });
+      const aiData = await askAI(prompt, { maxOutputTokens: 1024, temperature: 0.3 });
 
       let translation = aiData.translation;
       if (!translation) {
@@ -279,7 +279,7 @@ export function registerAutofillListeners() {
       if (aiData.example) document.getElementById('form-example').value = aiData.example;
 
     } catch (err) {
-      showConfirm('Autofill Failed', err.message || 'AI Autofill failed. Please check your Gemini API key in Settings.', null, false);
+      showConfirm('Autofill Failed', err.message || 'AI autofill failed. Check your AI provider in Settings.', null, false);
     } finally {
       btn.disabled = false; btn.style.opacity = '1';
       if (span) span.textContent = originalText;

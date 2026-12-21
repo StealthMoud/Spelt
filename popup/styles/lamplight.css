@@ -299,6 +299,31 @@
   .spelling-rescue-actions { gap: 4px; }
 }
 
+/* Optional AI stays in Settings, separate from the study controls. */
+.provider-picker { margin: 0; border: 0; padding: 0; min-width: 0; }
+.provider-picker legend { padding: 0; font: bold 1.25rem/1.3 var(--display-font); }
+.provider-picker > div { display: flex; padding: 4px; background: var(--surface-soft); border-radius: 9px; gap: 3px; margin-block: 10px 4px; }
+.provider-picker label { flex: 1 1 auto; position: relative; }
+.provider-picker input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.provider-picker span { pointer-events: none; display: block; padding: 9px 3px; border-radius: 6px; font-size: .875rem; color: var(--text-main); text-align: center; transition: background .15s, transform .15s; }
+.provider-picker label:hover span { transform: translateY(-1px); }
+.provider-picker label:active span { transform: scale(.96); }
+.provider-picker input:checked + span { background: var(--bg-card); color: var(--primary); font-weight: 700; box-shadow: var(--shadow-sm); }
+.provider-picker input:focus-visible + span { outline: 2px solid var(--primary); }
+#ai-provider-settings p, #ai-background-settings p { margin: 4px 0; font-size: .8125rem; line-height: 1.5; }
+#chatgpt-options { display: grid; gap: 7px; padding-top: 6px; font-size: .8125rem; }
+#chatgpt-options .provider-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+#chatgpt-options select { margin-top: 4px; max-width: 100%; }
+#chatgpt-options .link-primary, #chatgpt-help summary { color: var(--primary); cursor: pointer; }
+#chatgpt-help summary, #chatgpt-disconnect, #chatgpt-cancel { padding: 6px 0; justify-self: start; }
+#chatgpt-help code { display: block; margin-block: 8px; padding: 8px; user-select: all; overflow-wrap: anywhere; background: var(--surface-soft); }
+#chatgpt-status:empty { display: none; }
+#chatgpt-status.error { color: var(--danger); }
+#chatgpt-options .provider-privacy { border-top: 1px solid var(--border); padding-top: 10px; font-size: .75rem; }
+#chatgpt-connect { color: white; background: #101010; border: 1px solid #808080; font-weight: 600; min-height: 44px; }
+#chatgpt-welcome .study-button { width: 100%; }
+@media (max-width: 400px) { [data-large-text] .provider-picker > div { flex-direction: column; } }
+
 /* The listening notebook keeps its art above the work, out of the way of reviews. */
 #ielts-tab .listening-scene {
   border-radius: 12px;

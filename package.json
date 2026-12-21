@@ -13,6 +13,8 @@
     "test:ielts": "npm run build && node scripts/test-ielts-ui.js && node scripts/test-ielts-responsiveness.js",
     "test:practice": "npm run build && node scripts/test-practice-delete.js && node scripts/test-spelling-rescue.js",
     "test:popout": "npm run build && node scripts/test-popout-focus.js",
+    "chatgpt:install": "node scripts/install-chatgpt.js",
+    "test:chatgpt": "npm run build && node scripts/test-chatgpt.js",
     "icons": "node scripts/generate-icons.js"
   },
   "devDependencies": {
@@ -21,5 +23,8 @@
     "globals": "^17.8.0",
     "playwright": "^1.61.1",
     "prettier": "^3.9.6"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
   }
 }

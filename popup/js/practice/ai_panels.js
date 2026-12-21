@@ -1,7 +1,7 @@
 import { peekCard, getPracticeMode, getSessionStats, resetSessionStats } from './state.js';
 import { generateHint, generateSessionSummary, verifyPracticeWriting } from './ai_helpers.js';
 import { escapeHtml } from '../../../shared/dom.js';
-import { isGeminiConfigured, atomicUpdate } from '../../../shared/storage.js';
+import { isAiConfigured, atomicUpdate } from '../../../shared/storage.js';
 
 let writingFeedbackTimeoutId = null;
 let cardScope = null;
@@ -31,7 +31,7 @@ async function mountHintPanel({ btnId }, card, signal) {
   const hintBtn = document.getElementById(btnId);
   if (!hintBtn) return;
 
-  const isConfigured = await isGeminiConfigured();
+  const isConfigured = await isAiConfigured();
   if (!isConfigured) {
     hintBtn.classList.add('hidden');
   } else {
@@ -45,11 +45,11 @@ async function mountHintPanel({ btnId }, card, signal) {
     .join('');
 
   const handleHintRequest = async (forceRegen = false) => {
-    const freshConfigured = await isGeminiConfigured();
+    const freshConfigured = await isAiConfigured();
     if (!freshConfigured) {
       openBottomSheet('AI Memory Hint', `
-        <p class="text-warning font-weight-600">Gemini API Key Required</p>
-        <p class="text-muted-xs text-mt-xs">Please add your Gemini API Key in Settings to use AI Memory Hints.</p>
+        <p class="text-warning font-weight-600">Connect an AI provider</p>
+        <p class="text-muted-xs text-mt-xs">Choose ChatGPT or Gemini in Settings to use memory hints.</p>
         <button type="button" id="hint-go-settings-btn" class="submit-btn btn-compact-auto text-mt-xs">Open Settings</button>
       `);
       document.getElementById('hint-go-settings-btn')?.addEventListener('click', () => {
@@ -120,7 +120,7 @@ export async function triggerSessionSummary() {
   container.classList.add('hidden');
   textEl.textContent = '';
 
-  const isConfigured = await isGeminiConfigured();
+  const isConfigured = await isAiConfigured();
   if (!isConfigured) return;
 
   const stats = getSessionStats();
@@ -169,7 +169,7 @@ export async function setupAIWritingPractice(card, signal) {
     writingFeedbackTimeoutId = null;
   }
 
-  const isConfigured = await isGeminiConfigured();
+  const isConfigured = await isAiConfigured();
   if (!isConfigured) {
     practicePanel.classList.add('hidden');
     return;

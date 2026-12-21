@@ -48,8 +48,42 @@
           </div>
 
           <!-- Section 3: AI Configuration -->
-          <div class="settings-group-title">AI Configuration</div>
-          <div class="settings-block">
+          <div class="settings-group-title" id="ai-settings-heading">AI assistant</div>
+          <div id="ai-provider-settings" class="settings-block">
+            <fieldset class="provider-picker">
+              <legend>Choose a provider</legend>
+              <div>
+                <label><input type="radio" name="ai-provider" value="chatgpt"><span>ChatGPT</span></label>
+                <label><input type="radio" name="ai-provider" value="gemini"><span>Gemini</span></label>
+                <label><input type="radio" name="ai-provider" value="off"><span>Off</span></label>
+              </div>
+            </fieldset>
+            <p id="ai-off-info">Practice, dictionary lookup and review scheduling work without AI.</p>
+            <section id="chatgpt-options" aria-label="ChatGPT connection" hidden>
+              <div class="provider-row">
+                <strong id="chatgpt-title">Use your ChatGPT plan</strong>
+                <a class="link-primary" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/settings/usage">Manage usage</a>
+              </div>
+              <p id="chatgpt-description">Get hints, explanations and writing feedback with your plan or credits. Your account must be eligible.</p>
+              <div id="chatgpt-accounts" hidden>
+                <label for="chatgpt-account">ChatGPT account</label>
+                <select id="chatgpt-account" class="field select-input"></select>
+              </div>
+              <p id="chatgpt-status" role="status" aria-live="polite"></p>
+              <button type="button" class="study-button" id="chatgpt-connect" data-oai-siwc-button>Continue with ChatGPT</button>
+              <button type="button" class="study-button" id="chatgpt-resume" hidden>Resume requests</button>
+              <button type="button" class="quiet-link" id="chatgpt-cancel" hidden>Cancel sign-in</button>
+              <button type="button" class="quiet-link" id="chatgpt-disconnect" hidden>Sign out</button>
+              <details id="chatgpt-help">
+                <summary>Set up the local helper</summary>
+                <p>Chrome uses a local helper to sign you in and keep tokens outside the browser. On macOS or Linux, run this once in the Spelt project after installing its dependencies.</p>
+                <code id="chatgpt-install"></code>
+                <a class="link-primary" href="https://github.com/StealthMoud/Spelt#chatgpt" target="_blank" rel="noopener noreferrer">Setup instructions</a>
+              </details>
+              <p class="provider-privacy">Spelt sends the words, examples, writing or review stats needed for each AI feature to OpenAI. Your ChatGPT conversations stay private.</p>
+            </section>
+          </div>
+          <div id="gemini-options" class="settings-block" hidden>
             <strong>Gemini API keys</strong>
             <p>Connect one or more keys starting with <code>AIza...</code>. Get a key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener" class="link-primary">Google AI Studio</a>.</p>
             
@@ -83,9 +117,9 @@
               </div>
             </div>
           </div>
-          <div class="settings-block">
-            <strong>Background AI Processing</strong>
-            <p>Run larger enrichment tasks in the service worker so they can continue after this window closes.</p>
+          <div id="ai-background-settings" class="settings-block" hidden>
+            <strong>Background AI</strong>
+            <p id="ai-background-description">Prepare feedback on mistakes and allow vault updates to continue after you close Spelt.</p>
             <div class="setting-checkbox-row">
               <input type="checkbox" id="setting-allow-background-ai" class="setting-checkbox">
               <label for="setting-allow-background-ai" class="setting-checkbox-label">Allow background AI tasks</label>

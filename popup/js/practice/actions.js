@@ -1,10 +1,10 @@
-import { isFallbackExample, computeErrorWeight, calcSM2, getSpellingVariant, areSpellingVariants, getStored } from '../../../shared/storage.js';
+import { isFallbackExample, computeErrorWeight, calcSM2, getSpellingVariant, areSpellingVariants, aiSettings } from '../../../shared/storage.js';
 import { spellingFocus } from '../../../src/core/spelling_rescue.js';
 import { getDueCards, getOnDeckUpdated, setLastSpellingResult, getLastSpellingResult, getPracticeMode } from './state.js';
 import { spellingTip } from '../../../src/core/collections.js';
 import { isAnswerCorrect } from './answer.js';
 import { renderAudioButtons } from './helpers.js';
-import { isGeminiConfigured, generateMisspellingFeedbackStream } from './ai_helpers.js';
+import { generateMisspellingFeedbackStream } from './ai_helpers.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { startSpellingRescue, isSpellingRescuePending, focusSpellingRescue, syncSpellingRescue } from './spelling_rescue.js';
 
@@ -18,7 +18,8 @@ import { startSpellingRescue, isSpellingRescuePending, focusSpellingRescue, sync
  * to the same streaming call, so the two paths differ only in start time.
  */
 async function mountCoachButton(fbRow, fbText, card, typed) {
-  if (!(await isGeminiConfigured())) {
+  const ai = await aiSettings();
+  if (!ai.configured) {
     fbRow.classList.add('hidden');
     return;
   }
@@ -29,10 +30,10 @@ async function mountCoachButton(fbRow, fbText, card, typed) {
   let onUpdate = null;
   let request = null;
 
-  const start = () => generateMisspellingFeedbackStream(card, typed, (chunk) => {
+  const start = backgroundFor => generateMisspellingFeedbackStream(card, typed, (chunk) => {
     text = chunk;
     onUpdate?.(chunk);
-  }).then((final) => {
+  }, backgroundFor).then((final) => {
     text = final;
     settled = true;
     return final;
@@ -41,8 +42,7 @@ async function mountCoachButton(fbRow, fbText, card, typed) {
     settled = true;
   });
 
-  const prefireAllowed = await getStored('spelt_allow_background_ai');
-  if (prefireAllowed) request = start();
+  if (ai.background) request = start(ai.identity);
 
   fbRow.classList.remove('hidden');
   fbText.textContent = '';

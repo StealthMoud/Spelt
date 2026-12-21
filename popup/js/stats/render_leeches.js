@@ -1,4 +1,4 @@
-import { isGeminiConfigured, askGeminiText } from '../../../shared/storage.js';
+import { isAiConfigured, askAIText } from '../../../shared/storage.js';
 import { buildHintPrompt } from '../../../shared/ai/prompts.js';
 import { escapeHtml } from '../../../shared/dom.js';
 
@@ -69,12 +69,12 @@ export function renderLeeches(words, currentLeechesLimit, currentLeechesCustomVa
         </div>
       `;
 
-      // Wire AI button if Gemini is configured
+      // Wire AI button if AI is configured
       const coachBtn = item.querySelector('.leech-coach-btn');
       const coachBubble = item.querySelector('.leech-coach-bubble');
       
       if (coachBtn && coachBubble) {
-        isGeminiConfigured().then(configured => {
+        isAiConfigured().then(configured => {
           if (configured) {
             coachBtn.classList.remove('hidden');
             coachBtn.addEventListener('click', async () => {
@@ -85,7 +85,7 @@ export function renderLeeches(words, currentLeechesLimit, currentLeechesCustomVa
                 if (coachBubble.textContent.trim() === 'Loading coaching tips...') {
                   try {
                     const prompt = buildHintPrompt({ ...w, misspellings: uniqueTypos });
-                    const tips = await askGeminiText(prompt, { maxOutputTokens: 350, temperature: 0.3, thinking: false });
+                    const tips = await askAIText(prompt, { maxOutputTokens: 350, temperature: 0.3, thinking: false });
                     coachBubble.textContent = tips;
                   } catch (err) {
                     coachBubble.textContent = `Could not load coaching tips: ${err.message}`;
